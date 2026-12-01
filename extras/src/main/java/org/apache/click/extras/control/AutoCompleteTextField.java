@@ -33,7 +33,6 @@ import org.apache.click.control.TextField;
 import org.apache.click.element.CssImport;
 import org.apache.click.element.Element;
 import org.apache.click.element.JsImport;
-import org.apache.click.element.JsScript;
 import org.apache.click.util.ClickUtils;
 import org.apache.click.util.HtmlStringBuffer;
 import org.apache.commons.lang3.StringUtils;
@@ -277,10 +276,7 @@ public abstract class AutoCompleteTextField extends TextField {
      * <p/>
      * <ul>
      * <li>/click/extras-control.css</li>
-     * <li>/click/control.js</li>
-     * <li>/click/prototype/prototype.js</li>
-     * <li>/click/prototype/effects.js</li>
-     * <li>/click/prototype/controls.js</li>
+     * <li>/click/autocomplete.js</li>
      * </ul>
      *
      * @see org.apache.click.Control#getHeadElements()
@@ -291,7 +287,6 @@ public abstract class AutoCompleteTextField extends TextField {
      */
     @Override
     public List<Element> getHeadElements() {
-        // Check that the field name and parent Page has been set
         String fieldName = getName();
         if (fieldName == null) {
             throw new IllegalStateException("AutoCompleteTextField name"
@@ -299,67 +294,16 @@ public abstract class AutoCompleteTextField extends TextField {
                 + " getHeadElements().");
         }
 
-        Context context = getContext();
-
         if (headElements == null) {
             headElements = super.getHeadElements();
 
+            Context context = getContext();
             String versionIndicator = ClickUtils.getResourceVersionIndicator(context);
 
-            headElements.add(new CssImport("/click/extras-control.css",
-                versionIndicator));
-            headElements.add(new JsImport("/click/control.js", versionIndicator));
-            headElements.add(new JsImport("/click/prototype/prototype.js",
-                versionIndicator));
-            headElements.add(new JsImport("/click/prototype/effects.js",
-                versionIndicator));
-            headElements.add(new JsImport("/click/prototype/controls.js",
-                versionIndicator));
+            headElements.add(new CssImport("/click/extras-control.css", versionIndicator));
+            headElements.add(new JsImport("/click/autocomplete.js", versionIndicator));
         }
 
-        // Note: the setup script is recreated and checked if it is contained in
-        // the headElement. This check cater for when the field is used by another
-        // Control using the fly-weight pattern eg. FormTable.
-        String fieldId = getId();
-        JsScript script = new JsScript();
-        script.setId(fieldId + "-autocomplete");
-        if (!headElements.contains(script)) {
-            // Script must be executed as soon as browser dom is ready
-            script.setExecuteOnDomReady(true);
-
-            HtmlStringBuffer buffer = new HtmlStringBuffer(150);
-            buffer.append("new Ajax.Autocompleter(");
-            buffer.append("'").append(fieldId).append("'");
-            buffer.append(",'").append(fieldId).append("-auto-complete-div'");
-            String path = ClickUtils.getRequestURI(context.getRequest());
-            buffer.append(",'").append(path).append("'");
-
-            String id  = getId();
-
-            // Include the field id as a parameter
-            buffer.append(",{parameters: '").append(id).append("=1");
-
-            if (hasParameters()) {
-
-                for (Entry<String, Object> entry : getParameters().entrySet()) {
-                    // Add additional parameters
-                    buffer.append("&");
-                    buffer.append(entry.getKey());
-                    buffer.append("=");
-                    buffer.append(entry.getValue());
-                }
-            }
-            buffer.append("'");
-
-            if (StringUtils.isNotEmpty(getAutoCompleteOptions())) {
-                buffer.append(",").append(getAutoCompleteOptions());
-            }
-
-            buffer.append("});");
-
-            script.setContent(buffer.toString());
-            headElements.add(script);
-        }
         return headElements;
     }
 
@@ -372,6 +316,29 @@ public abstract class AutoCompleteTextField extends TextField {
      */
     @Override
     public void render(HtmlStringBuffer buffer) {
+        Context context = getContext();
+        String path = ClickUtils.getRequestURI(context.getRequest());
+
+        setAttribute("data-click-control", "autocomplete");
+        setAttribute("data-click-url", path);
+
+        if (hasParameters()) {
+            StringBuilder params = new StringBuilder();
+            for (Entry<String, Object> entry : getParameters().entrySet()) {
+                if (params.length() > 0) {
+                    params.append('&');
+                }
+                params.append(ClickUtils.encodeUrl(entry.getKey(), context));
+                params.append('=');
+                params.append(ClickUtils.encodeUrl(entry.getValue(), context));
+            }
+            setAttribute("data-click-params", params.toString());
+        }
+
+        if (StringUtils.isNotEmpty(getAutoCompleteOptions())) {
+            setAttribute("data-click-ac-options", getAutoCompleteOptions());
+        }
+
         super.render(buffer);
 
         buffer.elementStart("div");

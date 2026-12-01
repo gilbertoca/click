@@ -18,16 +18,10 @@
 -->
 
 #if(${field.showTextField})
-  <input id="${id}" type="text" name="${field.name}" value="${value}" ${attributes}/>
+<input type="text" name="${field.name}" id="${id}" value="$!{value}" ${attributes}/>
+<input type="color" id="${id}_picker" value="${back_color}" title="${chooseColorMsg}"
+       #if(${field.disabled})disabled="disabled"#end
+       oninput="var t=document.getElementById('${id}');t.value=this.value;t.dispatchEvent(new Event('change',{bubbles:true}));"/>
 #else
-  <input id="${id}" type="hidden" name="${field.name}" value="${value}" ${attributes}/>
-  <span id="${id}_p" style="background-color:${value}" class="colorPickerPreview"></span>
+<input type="color" name="${field.name}" id="${id}" value="${back_color}" title="${chooseColorMsg}" ${attributes}/>
 #end
-
-<img align="top" class="colorPickerImg" id="${id}_i"
-    onclick="Click.colorPicker.showColorPicker({
-        inputObjId:'${id}', imageId: '${id}_i', closeMsg:'${closeMsg}',
-        clearMsg: '${noColorMsg}', resourcePath:'${path}', isRequired:${field.required}
-        #if(!${field.showTextField}),previewId:'${id}_p' #end
-    })"
-    title="${chooseColorMsg}" src="${path}/click/colorpicker/images/color-picker.png"/>

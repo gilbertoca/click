@@ -6,7 +6,7 @@
 // "License"); you may not use this file except in compliance
 // with the License.  You may obtain a copy of the License at
 //
-//   http://www.apache.org/licenses/LICENSE-2.0
+//   http://apache.org
 //
 // Unless required by applicable law or agreed to in writing,
 // software distributed under the License is distributed on an
@@ -15,471 +15,304 @@
 // specific language governing permissions and limitations
 // under the License.
 
-// Ensure Click namespace exists
-if (typeof Click == 'undefined')
-    Click = {};
+(() => {
+    'use strict';
+    window.Click = window.Click || {};
 
-/**
- * DomReady state variables.
- */
-if (typeof Click.domready == 'undefined') {
-    Click.domready = {
+    /**
+     * DomReady state and event queue.
+     */
+    Click.domready = Click.domready || {
         events: [],
-        ready: false,
-        run: function() {
-            if (!document.body) {
-                // If body is null run this function after timeout
-                return setTimeout(arguments.callee, 13);
-            }
+        ready: document.readyState !== 'loading',
+        run() {
             Click.domready.ready = true;
-            var e;
-            while (e = Click.domready.events.shift()) {
-                e();
+            let fn;
+            while ((fn = Click.domready.events.shift())) {
+                fn();
             }
         }
+    };
+
+    if (!Click.domready.ready) {
+        document.addEventListener('DOMContentLoaded', Click.domready.run, {once: true});
+        window.addEventListener('load', Click.domready.run, {once: true});
     }
-};
 
-/**
- * This function is based on work done by Dean Edwards, Diego Perini,
- * Matthias Miller, John Resig and Jesse Skinner.
- *
- * http://dean.edwards.name/weblog/2006/06/again/
- * http://simonwillison.net/2004/May/26/addLoadEvent/
- * http://javascript.nwbox.com/IEContentLoaded/
- * http://www.thefutureoftheweb.com/blog/adddomloadevent/
- * http://www.subprint.com/blog/demystifying-the-dom-ready-event-method/
- */
-(function() {
-    // Handle DOMContentLoaded compliant browsers.
-    if (document.addEventListener) {
-        document.addEventListener("DOMContentLoaded", function () {
-            document.removeEventListener("DOMContentLoaded", arguments.callee, false);
-            Click.domready.run();
-        }, false);
-
-        // A fallback to window.onload, that will always work
-        window.addEventListener("load", Click.domready.run, false);
-
-        // If IE event model is used
-    } else if (document.attachEvent) {
-        // ensure firing before onload, maybe late but safe also for iframes
-        document.attachEvent("onreadystatechange", function () {
-            if (document.readyState === "complete") {
-                document.detachEvent("onreadystatechange", arguments.callee);
-                Click.domready.run();
-            }
-        });
-
-        // A fallback to window.onload, that will always work
-        window.attachEvent("onload", Click.domready.run);
-
-        // If IE and not a frame continually check to see if the document is ready
-        var toplevel = false;
-        try {
-            toplevel = window.frameElement == null;
-        } catch (e) {
+    Click.addLoadEvent = (func) => {
+        if (Click.domready.ready) {
+            return func();
         }
+        Click.domready.events.push(func);
+    };
 
-        if (document.documentElement.doScroll && toplevel) {
-            (function () {
-                try {
-                    document.documentElement.doScroll('left');
-                } catch (e) {
-                    setTimeout(arguments.callee, 1);
-                    return;
-                }
-                // Dom is ready, run events
-                Click.domready.run();
-            })();
+    window.addLoadEvent = Click.addLoadEvent;
+
+    /* Keypress Filters */
+
+    const getKeyCode = (event) => event.which || event.keyCode || 0;
+
+    const isControlKey = (event, keyCode) =>
+        event.ctrlKey || event.metaKey || event.altKey || keyCode < 32;
+
+    window.doubleFilter = (event) => {
+        const keyCode = getKeyCode(event);
+        if (isControlKey(event, keyCode))
+            return true;
+        if ((keyCode >= 33 && keyCode <= 43) || keyCode === 47 || (keyCode >= 58 && keyCode <= 126)) {
+            return false;
         }
-    }
-})();
-
-/**
- * Usage: Call Click.addLoadEvent passing in a function to invoke when the DOM is
- * ready:
- *
- *    Example 1:
- *    function something() {
- *       // do something
- *    }
- *    Click.addLoadEvent(something);
- *
- *    Example 2:
- *    Click.addLoadEvent(function() {
- *        // do something
- *    });
- */
-Click.addLoadEvent = function(func) {
-    // If dom is ready, fire event and return
-    if (Click.domready.ready) {
-        return func();
-    }
-    Click.domready.events.push(func);
-};
-
-addLoadEvent = Click.addLoadEvent;
-
-function doubleFilter(event) {
-    var keyCode;
-    if (document.all) {
-        keyCode = event.keyCode;
-    } else if (document.getElementById) {
-        keyCode = event.which;
-    } else if (document.layers) {
-        keyCode = event.which;
-    }
-
-    if (keyCode >= 33 && keyCode <= 43) {
-        return false;
-
-    } else if (keyCode == 47) {
-        return false;
-
-    } else if (keyCode >= 58 && keyCode <= 126) {
-        return false;
-
-    } else {
         return true;
-    }
-}
+    };
 
-function integerFilter(event) {
-    var keyCode;
-    if (document.all) {
-        keyCode = event.keyCode;
-    } else if (document.getElementById) {
-        keyCode = event.which;
-    } else if (document.layers) {
-        keyCode = event.which;
-    }
-
-    if (keyCode >= 33 && keyCode <= 44) {
-        return false;
-
-    } else if (keyCode >= 46 && keyCode <= 47) {
-        return false;
-
-    } else if (keyCode >= 58 && keyCode <= 126) {
-        return false;
-
-    } else {
+    window.integerFilter = (event) => {
+        const keyCode = getKeyCode(event);
+        if (isControlKey(event, keyCode))
+            return true;
+        if ((keyCode >= 33 && keyCode <= 44) || (keyCode >= 46 && keyCode <= 47) || (keyCode >= 58 && keyCode <= 126)) {
+            return false;
+        }
         return true;
-    }
-}
+    };
 
-function noLetterFilter(event) {
-    var keyCode;
-    if (document.all) {
-        keyCode = event.keyCode;
-    } else if (document.getElementById) {
-        keyCode = event.which;
-    } else if (document.layers) {
-        keyCode = event.which;
-    }
-
-    if (keyCode >= 33 && keyCode <= 39) {
-        return false;
-
-    } else if (keyCode == 47) {
-        return false;
-
-    } else if (keyCode >= 58 && keyCode <= 126) {
-        return false;
-
-    } else {
+    window.noLetterFilter = (event) => {
+        const keyCode = getKeyCode(event);
+        if (isControlKey(event, keyCode))
+            return true;
+        if ((keyCode >= 33 && keyCode <= 39) || keyCode === 47 || (keyCode >= 58 && keyCode <= 126)) {
+            return false;
+        }
         return true;
-    }
-}
+    };
 
-function setFocus(id) {
-    var field = document.getElementById(id);
-    if (field && field.focus && field.type != "hidden" && field.disabled != true) {
-        try {
-            field.focus();
-        } catch (err) {
-        }
-    }
-}
+    /* DOM & Class Helpers */
 
-function trim(str) {
-    while (str.charAt(0) == (" ")) {
-        str = str.substring(1);
-    }
-    while (str.charAt(str.length - 1) == " ") {
-        str = str.substring(0, str.length - 1);
-    }
-    return str;
-}
-
-Click.hasClass = function (element, cls) {
-    var className = element.className;
-    if (className) {
-        return new RegExp('\\b' + cls + '\\b').test(className);
-    }
-    return false;
-}
-
-Click.addClass = function (element, cls) {
-    if (!Click.hasClass(element, cls)) {
-        element.className += element.className ? ' ' + cls : cls;
-    }
-}
-
-Click.removeClass = function (element, cls) {
-    var className = element.className;
-    if (!className)
-        return;
-
-    if (className.indexOf(' ') < 0) {
-        element.className = '';
-        return;
-    }
-
-    var rep = new RegExp('(^|\\s)' + cls + '(?:\\s|$)');
-    element.className = className.replace(rep, '$1');
-}
-
-Click.setFieldValidClass = function (field) {
-    Click.removeClass(field, 'error');
-}
-
-Click.setFieldErrorClass = function (field) {
-    Click.addClass(field, 'error');
-}
-
-function validateTextField(id, required, minLength, maxLength, msgs) {
-    var field = document.getElementById(id);
-    if (field) {
-        var value = trim(field.value);
-        if (required) {
-            if (value.length == 0) {
-                Click.setFieldErrorClass(field);
-                return msgs[0];
+    window.setFocus = (id) => {
+        const field = document.getElementById(id);
+        if (field && typeof field.focus === 'function' && field.type !== 'hidden' && !field.disabled) {
+            try {
+                field.focus();
+            } catch (_) {
+                // Ignore focus errors on hidden/detached elements
             }
         }
-        if (required && minLength > 0) {
-            if (value.length < minLength) {
-                Click.setFieldErrorClass(field);
-                return msgs[1];
-            }
+    };
+
+    window.trim = (str) => (str == null ? '' : String(str).trim());
+
+    Click.hasClass = (element, cls) => Boolean(element && element.classList.contains(cls));
+
+    Click.addClass = (element, cls) => {
+        if (element && cls) {
+            element.classList.add(cls);
         }
-        if (maxLength > 0) {
-            if (value.length > maxLength) {
-                Click.setFieldErrorClass(field);
-                return msgs[2];
-            }
+    };
+
+    Click.removeClass = (element, cls) => {
+        if (element && cls) {
+            element.classList.remove(cls);
         }
+    };
+
+    Click.setFieldValidClass = (field) => {
+        Click.removeClass(field, 'error');
+    };
+
+    Click.setFieldErrorClass = (field) => {
+        Click.addClass(field, 'error');
+    };
+
+    /* Validation Functions */
+
+    window.validateTextField = (id, required, minLength, maxLength, msgs) => {
+        const field = document.getElementById(id);
+        if (!field) {
+            return `Field ${id} not found.`;
+        }
+
+        const value = field.value.trim();
+        if (required && value.length === 0) {
+            Click.setFieldErrorClass(field);
+            return msgs[0];
+        }
+        if (required && minLength > 0 && value.length < minLength) {
+            Click.setFieldErrorClass(field);
+            return msgs[1];
+        }
+        if (maxLength > 0 && value.length > maxLength) {
+            Click.setFieldErrorClass(field);
+            return msgs[2];
+        }
+
         Click.setFieldValidClass(field);
         return null;
-    } else {
-        return 'Field ' + id + ' not found.';
-    }
-}
+    };
 
-function validateCheckbox(id, required, msgs) {
-    var field = document.getElementById(id);
-    if (field) {
-        if (required) {
-            if (field.checked) {
-                return null;
-            } else {
-                return msgs[0];
-            }
+    window.validateCheckbox = (id, required, msgs) => {
+        const field = document.getElementById(id);
+        if (!field) {
+            return `Field ${id} not found.`;
         }
-    } else {
-        return 'Field ' + id + ' not found.';
-    }
-}
+        if (required && !field.checked) {
+            return msgs[0];
+        }
+        return null;
+    };
 
-function validateSelect(id, defaultValue, required, msgs) {
-    var field = document.getElementById(id);
-    if (field) {
+    window.validateSelect = (id, defaultValue, required, msgs) => {
+        const field = document.getElementById(id);
+        if (!field) {
+            return `Field ${id} not found.`;
+        }
         if (required) {
-            var value = field.value;
-            if (value != defaultValue) {
+            if (field.value !== defaultValue) {
                 Click.setFieldValidClass(field);
                 return null;
-            } else {
-                Click.setFieldErrorClass(field);
-                return msgs[0];
             }
+            Click.setFieldErrorClass(field);
+            return msgs[0];
         }
-    } else {
-        return 'Field ' + id + ' not found.';
-    }
-}
+        return null;
+    };
 
-function validateRadioGroup(radioName, formId, required, msgs) {
-    if (required) {
-        var form = document.getElementById(formId);
+    window.validateRadioGroup = (radioName, formId, required, msgs) => {
+        if (!required)
+            return null;
+        const form = document.getElementById(formId);
         if (form) {
-            var path = form[radioName];
-            for (i = 0; i < path.length; i++) {
-                if (path[i].checked) {
+            const radios = form[radioName];
+            if (!radios)
+                return msgs[0];
+            if (radios.checked)
+                return null;
+            for (let i = 0; i < radios.length; i++) {
+                if (radios[i].checked) {
                     return null;
                 }
             }
             return msgs[0];
         }
-    }
-}
+        return null;
+    };
 
-function validateFileField(id, required, msgs) {
-    var field = document.getElementById(id);
-    if (field) {
-        var value = trim(field.value);
-        if (required) {
-            if (value.length == 0) {
-                Click.setFieldErrorClass(field);
-                return msgs[0];
+    window.validateFileField = (id, required, msgs) => {
+        const field = document.getElementById(id);
+        if (!field) {
+            return `Field ${id} not found.`;
+        }
+        if (required && field.value.trim().length === 0) {
+            Click.setFieldErrorClass(field);
+            return msgs[0];
+        }
+        return null;
+    };
+
+    window.validateForm = (msgs, id, align, style) => {
+        let errorsHtml = '';
+        let focusFieldId = null;
+
+        for (const value of msgs) {
+            if (value != null) {
+                const index = value.lastIndexOf('|');
+                const fieldMsg = value.slice(0, index);
+                const fieldId = value.slice(index + 1);
+
+                if (focusFieldId === null) {
+                    focusFieldId = fieldId;
+                }
+
+                const styleAttr = style != null ? `" style="${style}` : '';
+                errorsHtml += `<tr class="errors"><td class="errors" align="${align}${styleAttr}">`
+                        + `<a class="error" href="javascript:setFocus('${fieldId}');">${fieldMsg}</a>`
+                        + `</td></tr>`;
             }
         }
-    } else {
-        return 'Field ' + id + ' not found.';
-    }
-}
 
-function validateForm(msgs, id, align, style) {
-    var errorsHtml = '';
-    var focusFieldId = null;
-
-    for (i = 0; i < msgs.length; i++) {
-        var value = msgs[i];
-        if (value != null) {
-            var index = value.lastIndexOf('|');
-            var fieldMsg = value.substring(0, index);
-            var fieldId = value.substring(index + 1);
-
-            if (focusFieldId == null) {
-                focusFieldId = fieldId;
-            }
-
-            errorsHtml += '<tr class="errors"><td class="errors" align="';
-            errorsHtml += align;
-            if (style != null) {
-                errorsHtml += '" style="';
-                errorsHtml += style;
-            }
-            errorsHtml += '">';
-            errorsHtml += '<a class="error" href="javascript:setFocus(\'';
-            errorsHtml += fieldId;
-            errorsHtml += '\');">';
-            errorsHtml += fieldMsg;
-            errorsHtml += '</a>';
-            errorsHtml += '</td></tr>';
+        if (errorsHtml.length > 0) {
+            document.getElementById(`${id}-errorsDiv`).innerHTML = `<table class="errors">${errorsHtml}</table>`;
+            document.getElementById(`${id}-errorsTr`).style.display = 'inline';
+            setFocus(focusFieldId);
+            return false;
         }
-    }
 
-    if (errorsHtml.length > 0) {
-        errorsHtml = '<table class="errors">' + errorsHtml + '</table>';
-        //alert(errorsHtml);
-
-        document.getElementById(id + '-errorsDiv').innerHTML = errorsHtml;
-        document.getElementById(id + '-errorsTr').style.display = 'inline';
-
-        setFocus(focusFieldId);
-
-        return false;
-
-    } else {
         return true;
-    }
-}
+    };
 
-/**
- * Submit the form and checks that no field or button is called 'submit' as
- * it causes JS exceptions.
- *
- * Usage: <input onclick="Click.submit(form)">
- */
-Click.submit = function (form) {
-    if (typeof form == 'undefined') {
-        alert('Error: form is undefined. Usage: Click.submit(form)');
-        return false;
-    }
+    /**
+     * Submit the form and check that no field or button is named 'submit'.
+     */
+    Click.submit = (form) => {
+        if (typeof form === 'undefined') {
+            alert('Error: form is undefined. Usage: Click.submit(form)');
+            return false;
+        }
 
-    if (form) {
-        var formElements = form.elements;
-        for (var i = 0; i < formElements.length; i++) {
-            var el = formElements[i];
-            if (el.name == 'submit') {
-                alert('Error: In order to submit the Form through JavaScript, buttons and fields must not be named "submit". Please rename the button/field called "submit".');
-                return false;
+        if (form) {
+            for (const el of form.elements) {
+                if (el.name === 'submit') {
+                    alert('Error: In order to submit the Form through JavaScript, buttons and fields must not be named "submit". Please rename the button/field called "submit".');
+                    return false;
+                }
             }
         }
-    }
-    form.submit();
-    return true;
-}
+        form.submit();
+        return true;
+    };
 
-/**
- * CLK-60 CLK-61
- * Submits table column inputs asynchronously via AJAX and replaces the 
- * targeted table element while preserving the user's input focus caret.
- */
-Click.filterTableAjax = function (inputElement, tableName, filterLinkName) {
-    var form = inputElement.form;
-    if (!form)
-        return;
+    /**
+     * CLK-60 CLK-61
+     * Submits table column inputs asynchronously via AJAX and replaces the
+     * targeted table element while preserving the user's input focus caret.
+     */
+    Click.filterTableAjax = (inputElement, tableName, filterLinkName) => {
+        const form = inputElement && inputElement.form;
+        if (!form) return;
 
-    var url = form.action || window.location.href;
+        const url = form.action || window.location.href;
+        const params = new URLSearchParams(new FormData(form));
+        params.append('actionLink', filterLinkName);
+        params.append(filterLinkName, '1');
 
-    // 1. Build standard application/x-www-form-urlencoded payload using classic loops
-    var params = [];
-    var elements = form.elements;
-    for (var i = 0; i < elements.length; i++) {
-        var el = elements[i];
-        if (el.name && !el.disabled) {
-            // Support simple text/hidden inputs safely
-            if (el.type !== 'checkbox' && el.type !== 'radio' || el.checked) {
-                params.push(encodeURIComponent(el.name) + '=' + encodeURIComponent(el.value));
+        fetch(url, {
+            method: form.method || 'POST',
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest',
+                'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8'
+            },
+            body: params.toString()
+        })
+        .then((response) => {
+            if (!response.ok) {
+                throw new Error(`Table filter AJAX failed: ${response.status}`);
             }
-        }
-    }
+            return response.text();
+        })
+        .then((html) => {
+            const tempDiv = document.createElement('div');
+            tempDiv.innerHTML = html;
 
-    // 2. Framework rules injection: Append our core actionLink hook targets
-    params.push(encodeURIComponent('actionLink') + '=' + encodeURIComponent(filterLinkName));
-    params.push(encodeURIComponent(filterLinkName) + '=' + encodeURIComponent('1'));
-    var postData = params.join('&');
+            const oldTable = document.getElementById(tableName);
+            const escapedId = CSS.escape ? CSS.escape(tableName) : tableName.replace(/"/g, '\\"');
+            const newTable = tempDiv.querySelector(`table#${escapedId}`);
 
-    var request = new XMLHttpRequest();
-    request.open(form.method || 'POST', url, true);
-    request.setRequestHeader('X-Requested-With', 'XMLHttpRequest');
-    request.setRequestHeader('Content-Type', 'application/x-www-form-urlencoded');
+            if (oldTable && newTable) {
+                const activeInputName = inputElement.name;
+                const { selectionStart, selectionEnd } = inputElement;
 
-    request.onreadystatechange = function () {
-        if (request.readyState === 4) {
-            if (request.status === 200) {        
-                var tempDiv = document.createElement('div');
-                tempDiv.innerHTML = request.responseText;
+                oldTable.parentNode.replaceChild(newTable, oldTable);
 
-                // 1. MIRAR DIRETAMENTE NA TAG DA TABELA (Sem subir para o parentNode)
-                var oldTable = document.getElementById(tableName);
-                var newTable = tempDiv.querySelector('table[id="' + tableName.replace(/"/g, '\\"') + '"]');
-
-                if (oldTable && newTable) {
-                    var activeInputName = inputElement.name;
-                    var selectionStart = inputElement.selectionStart;
-                    var selectionEnd = inputElement.selectionEnd;
-                    
-                    // 2. Substitui estritamente o nó da tabela, preservando o formulário pai intacto!
-                    oldTable.parentNode.replaceChild(newTable, oldTable);
-
-                    // Reasginal o foco e o cursor do usuário
-                    var refreshedInputs = document.getElementsByName(activeInputName);
-                    if (refreshedInputs && refreshedInputs.length > 0) {
-                        var refreshedInput = refreshedInputs[0];
-                        refreshedInput.focus();
+                const refreshedInputs = document.getElementsByName(activeInputName);
+                if (refreshedInputs && refreshedInputs.length > 0) {
+                    const refreshedInput = refreshedInputs;
+                    refreshedInput.focus();
+                    if (typeof selectionStart === 'number' && typeof selectionEnd === 'number') {
                         refreshedInput.setSelectionRange(selectionStart, selectionEnd);
                     }
                 }
-            } else {
-                console.error("Table filter AJAX failed: " + request.status);
-            }        
-        }
+            }
+        })
+        .catch((err) => {
+            console.error(err);
+        });
     };
-    request.send(postData);
-};
-
+})();

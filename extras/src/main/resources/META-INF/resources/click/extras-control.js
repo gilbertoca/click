@@ -16,369 +16,262 @@
 // under the License.
 
 /*
- * This file is dependend upon /click/control.js functions.
+ * This file depends upon /click/control.js functions.
  */
+(() => {
+    'use strict';
+    window.Click = window.Click || {};
 
- /* Ensure Click namespace exists */
-if ( typeof Click == 'undefined' )
-  Click = {};
+    const isLetterOrDigit = (c) => /^[a-zA-Z0-9]$/.test(c);
 
-/* Validate Functions */
+    /* Validate Functions */
 
-function validateCreditCardField(id, typeId, required, minLength, maxLength, msgs){
-	
-	var msg = validateTextField(id, required, minLength, maxLength, msgs);
-	
-	if(msg){
-		return msg;
-		
-	} else {
-		var field = document.getElementById(id);
-		var value = field.value;
-		var type  = document.getElementById(typeId).value;
-		
-		if(value.length > 0){
-			// strip
-			var buffer = '';
-			for(var i=0;i<value.length;i++){
-				var c = value.charAt(i);
-				if(c != '=' && c != ' '){
-					buffer = buffer + c;
-				}
-			}
-			value = buffer;
-			
-			var length = value.length;
-			if(length < 13){
-				Click.setFieldErrorClass(field);
-				return msgs[3];
-			}
-			
-			var firstdig  = value.charAt(0);
-			var seconddig = value.charAt(1);
-			var isValid = false;
-			
-			if(type=='VISA'){
-				isValid = ((length == 16) || (length == 13)) && (firstdig == '4');
-			}
-			if(type=='MASTER'){
-				isValid = (length == 16) && (firstdig == '5') && ("12345".indexOf(seconddig) >= 0);
-			}
-			if(type=='AMEX'){
-				isValid = (length == 15) && (firstdig == '3') && ("47".indexOf(seconddig) >= 0);
-			}
-			if(type=='DINERS'){
-				isValid = (length == 14) && (firstdig == '3') && ("068".indexOf(seconddig) >= 0);
-			}
-			if(type=='DISCOVER'){
-				isValid = (length == 16) && value.startsWith("6011");
-			}
-			
-			if (!isValid) {
-				Click.setFieldErrorClass(field);
-				return msgs[3];
-			}
-		}
-		
-		// no error
-		Click.setFieldValidClass(field);
-		return null;
-	}
-}
-
-function validateEmailField (id, required, minLength, maxLength, msgs){
-	var msg = validateTextField(id, required, minLength, maxLength, msgs);
-	if (msg) {
-		return msg;
-	} else {
-		var field  = document.getElementById(id);
-		var value  = field.value;
-		var length = value.length;
-		
-		if(length > 0){
-			var index = value.indexOf("@");
-			
-			if (index < 1 || index == length - 1) {
-				Click.setFieldErrorClass(field);
-				return msgs[3];
-			}
-	
-			if (!isLetterOrDigit(value.charAt(0))) {
-				Click.setFieldErrorClass(field);
-				return msgs[3];
-			}
-	
-			if (!isLetterOrDigit(value.charAt(length - 1))) {
-				Click.setFieldErrorClass(field);
-				return msgs[3];
-			}
-		}
-	}
-	Click.setFieldValidClass(field);
-	return null;
-}
-
-function validateNumberField(id, required, minValue, maxValue, msgs){
-	var field = document.getElementById(id);
-	if(field){
-		var value = field.value;
-		if (value.length == 0) {
-			if(required){
-				Click.setFieldErrorClass(field);
-				return msgs[0];
-			}
-		} else {
-			if (value > maxValue){
-				Click.setFieldErrorClass(field);
-				return msgs[2];
-			} else if (value < minValue){
-				Click.setFieldErrorClass(field);
-				return msgs[1];
-			}
-		}
-		
-		Click.setFieldValidClass(field);
-		return null;
-		
-	} else {
-		return 'Field ' + id + ' not found.';
-	}
-}
-
-function validatePickList(id, required, msgs){
-	var field = document.getElementById(id);
-	if(field){
-		if (field.options.length == 0) {
-			if(required){
-				Click.setFieldErrorClass(field);
-				return msgs[0];
-			}
-		}
-		
-		Click.setFieldValidClass(field);
-		return null;
-		
-	} else {
-		return 'Field ' + id + ' not found.';
-	}
-}
-
-function validateRegexField(id, required, minLength, maxLength, regex, msgs){
-	var msg = validateTextField(id, required, minLength, maxLength, msgs);
-	if (msg) {
-		return msg;
-	} else {
-		var field = document.getElementById(id);
-		if (field.value.length == 0 || field.value.match(new RegExp(regex))) {
-			Click.setFieldValidClass(field);
-			return null;
-		} else {
-			Click.setFieldErrorClass(field);
-			return msgs[3];
-		}
-	}
-	return null;
-}
-
-/* Misc Functions */
-
-function initMenu() {
-	if (document.all && document.getElementById) {
-		var navRoot = document.getElementById("dmenu");
-		if (navRoot) {
-			for (i = 0; i < navRoot.childNodes.length; i++) {
-				var node = navRoot.childNodes[i];
-				if (node.nodeName == "LI") {
-					node.onmouseover = function() {
-						this.className += " over";
-					}
-					node.onmouseout = function() {
-						this.className = this.className.replace(" over", "");
-					}
-				}
-			}
-		}
-	}
-}
-
-
-function isLetter (c){
-	return ( ((c >= "a") && (c <= "z")) || ((c >= "A") && (c <= "Z")) )
-}
-
-function isDigit (c){
-	return ((c >= "0") && (c <= "9"))
-}
-
-function isLetterOrDigit (c){
-	return (isLetter(c) || isDigit(c))
-}
-
-function pickListMove(from, to, hidden, isSelected){
-	var values = new Object();
-	for(var i=0;i<from.options.length;i++){
-		if(from.options[i].selected){
-			values[from.options[i].value] = true;
-		}
-	}
-	pickListMoveItem(from, to, values, hidden, isSelected);
-}
-
-function pickListMoveAll(from, to, hidden, isSelected){
-	var values = new Object();
-	for(i=0; i<from.options.length; i++){
-		values[from.options[i].value] = true;
-	}
-	pickListMoveItem(from, to, values, hidden, isSelected);
-}
-
-function pickListMoveItem(from, to, values, hidden, isSelected){
-	for(var i=0; i<hidden.options.length; i++){
-		if(values[hidden.options[i].value]){
-			hidden.options[i].selected = isSelected;
-		}
-	}
-	for(var i=0; i<from.options.length; i++){
-		if(values[from.options[i].value]){
-			from.options[i] = null;
-			i--;
-		}
-	}
-	var toIndex = 0;
-	for(var i=0; i<hidden.options.length; i++){
-		if(hidden.options[i].selected == isSelected){
-			to.options[toIndex] = new Option(hidden.options[i].text, hidden.options[i].value);
-			toIndex++;
-		}
-	}
-}
-
-/**
- * Define the SubmitLink action. This function creates hidden fields for
- * each SubmitLink parameter and submits the form.
- *
- * @return false to prevent the link default action
- */
-Click.submitLinkAction = function(link, formId) {
-  var params=Click.getUrlParams(link.href);
-  if (params == null) {
-      return false;
-  }
-  var form = document.getElementById(formId);
-  if(form == null) {
-      return false;
-  }
-  for(var i=0; i<params.length; i++){
-    var param=params[i];
-    var input = document.createElement("input");
-    input.setAttribute("type", "hidden");
-    input.setAttribute("name", param.name);
-    input.setAttribute("value", param.value);
-    form.appendChild(input);
-  }
-  form.submit();
-  return false;
-}
-
-/**
- * Return the url parameters as an array of key/value pairs or null
- * if no parameters can be extracted.
- */
-Click.getUrlParams = function(url) {
-  if (url == null || url == '' || url == 'undefined') {
-    return null;
-  }
-  url = unescape(url);
-  var start = url.indexOf('?')
-  if (start == -1) {
-    return null;
-  }
-  url=url.substring(start + 1);
-  var pairs=url.split("&");
-  var params = new Array();
-  for (var i=0;i<pairs.length;i++) {
-    var param = new Object();
-    var pos = pairs[i].indexOf('=');
-    if (pos >= 0) {
-      param.name = pairs[i].substring(0,pos);
-      param.value = pairs[i].substring(pos+1);
-      params.push(param);
-    }
-  }
-  return params;
-}
-
-/**
- * Return the tab sheet number for the element with the given ID.
- */
-Click.getTabSheetNumber=function(id) {
-    var node=document.getElementById(id);
-    if(!node) return 1;
-    var parent = node.parentNode;
-    while(parent && !Click.isTabSheet(parent)) {
-        parent = parent.parentNode;
-    }
-    if (parent) return parent.getAttribute("id").substr(10);
-    return 1;
-}
-
-/**
- * Return true if the node is a tab sheet, false otherwise.
- */
-Click.isTabSheet=function(node) {
-    if(!node) return false;
-    var id=node.getAttribute('id');
-    if(id){
-        if(id.indexOf('tab-sheet-')>=0) return true;
-    }
-    return false;
-}
-
-/**
- * Validate a TabbedForm.
- */
-Click.validateTabbedForm=function(msgs, id, align, style) {
-    var errorsHtml = '';
-    var focusFieldId = null;
-
-    for (i = 0; i < msgs.length; i++) {
-        var value = msgs[i];
-        if (value != null) {
-            var index = value.lastIndexOf('|');
-            var fieldMsg = value.substring(0, index);
-            var fieldId = value.substring(index + 1);
-
-            if (focusFieldId == null) {
-                focusFieldId = fieldId;
-            }
-
-            errorsHtml += '<tr class="errors"><td class="errors" align="';
-            errorsHtml += align;
-			if (style != null) {
-            	errorsHtml += '" style="';
-				errorsHtml += style;
-            }
-            errorsHtml += '">';
-            errorsHtml += '<a class="error" href="javascript:onShowTab(Click.getTabSheetNumber(\''
-                + fieldId + '\'));setFocus(\'';
-            errorsHtml += fieldId;
-            errorsHtml += '\');">';
-            errorsHtml += fieldMsg;
-            errorsHtml += '</a>';
-            errorsHtml += '</td></tr>';
+    window.validateCreditCardField = (id, typeId, required, minLength, maxLength, msgs) => {
+        const msg = validateTextField(id, required, minLength, maxLength, msgs);
+        if (msg) {
+            return msg;
         }
-    }
 
-    if (errorsHtml.length > 0) {
-        errorsHtml = '<table class="errors">' + errorsHtml + '</table>';
+        const field = document.getElementById(id);
+        const type = document.getElementById(typeId).value;
+        const value = field.value.replace(/[= ]/g, '');
 
-        document.getElementById(id + '-errorsDiv').innerHTML = errorsHtml;
-        document.getElementById(id + '-errorsTr').style.display = 'inline';
+        if (value.length > 0) {
+            const length = value.length;
+            if (length < 13) {
+                Click.setFieldErrorClass(field);
+                return msgs[3];
+            }
 
-        setFocus(focusFieldId);
+            const firstDig = value.charAt(0);
+            const secondDig = value.charAt(1);
+            let isValid = false;
 
+            if (type === 'VISA') {
+                isValid = (length === 16 || length === 13) && firstDig === '4';
+            } else if (type === 'MASTER') {
+                isValid = length === 16 && firstDig === '5' && '12345'.includes(secondDig);
+            } else if (type === 'AMEX') {
+                isValid = length === 15 && firstDig === '3' && '47'.includes(secondDig);
+            } else if (type === 'DINERS') {
+                isValid = length === 14 && firstDig === '3' && '068'.includes(secondDig);
+            } else if (type === 'DISCOVER') {
+                isValid = length === 16 && value.startsWith('6011');
+            }
+
+            if (!isValid) {
+                Click.setFieldErrorClass(field);
+                return msgs[3];
+            }
+        }
+
+        Click.setFieldValidClass(field);
+        return null;
+    };
+
+    window.validateEmailField = (id, required, minLength, maxLength, msgs) => {
+        const msg = validateTextField(id, required, minLength, maxLength, msgs);
+        if (msg) {
+            return msg;
+        }
+
+        const field = document.getElementById(id);
+        const value = field.value;
+        const length = value.length;
+
+        if (length > 0) {
+            const index = value.indexOf('@');
+            if (index < 1 || index === length - 1) {
+                Click.setFieldErrorClass(field);
+                return msgs[3];
+            }
+            if (!isLetterOrDigit(value.charAt(0)) || !isLetterOrDigit(value.charAt(length - 1))) {
+                Click.setFieldErrorClass(field);
+                return msgs[3];
+            }
+        }
+
+        Click.setFieldValidClass(field);
+        return null;
+    };
+
+    window.validateNumberField = (id, required, minValue, maxValue, msgs) => {
+        const field = document.getElementById(id);
+        if (!field) {
+            return `Field ${id} not found.`;
+        }
+
+        const value = field.value;
+        if (value.length === 0) {
+            if (required) {
+                Click.setFieldErrorClass(field);
+                return msgs[0];
+            }
+        } else {
+            const num = Number(value);
+            if (num > maxValue) {
+                Click.setFieldErrorClass(field);
+                return msgs[2];
+            }
+            if (num < minValue) {
+                Click.setFieldErrorClass(field);
+                return msgs[1];
+            }
+        }
+
+        Click.setFieldValidClass(field);
+        return null;
+    };
+
+    window.validatePickList = (id, required, msgs) => {
+        const field = document.getElementById(id);
+        if (!field) {
+            return `Field ${id} not found.`;
+        }
+
+        if (field.options.length === 0 && required) {
+            Click.setFieldErrorClass(field);
+            return msgs[0];
+        }
+
+        Click.setFieldValidClass(field);
+        return null;
+    };
+
+    window.validateRegexField = (id, required, minLength, maxLength, regex, msgs) => {
+        const msg = validateTextField(id, required, minLength, maxLength, msgs);
+        if (msg) {
+            return msg;
+        }
+
+        const field = document.getElementById(id);
+        if (field.value.length === 0 || new RegExp(regex).test(field.value)) {
+            Click.setFieldValidClass(field);
+            return null;
+        }
+
+        Click.setFieldErrorClass(field);
+        return msgs[3];
+    };
+
+    /* PickList Functions */
+
+    const pickListMoveItem = (from, to, values, hidden, isSelected) => {
+        for (const option of hidden.options) {
+            if (values.has(option.value)) {
+                option.selected = isSelected;
+            }
+        }
+
+        for (let i = from.options.length - 1; i >= 0; i--) {
+            if (values.has(from.options[i].value)) {
+                from.remove(i);
+            }
+        }
+
+        to.options.length = 0;
+        for (const option of hidden.options) {
+            if (option.selected === isSelected) {
+                to.add(new Option(option.text, option.value));
+            }
+        }
+    };
+
+    window.pickListMove = (from, to, hidden, isSelected) => {
+        const values = new Set(
+                Array.from(from.options)
+                .filter((opt) => opt.selected)
+                .map((opt) => opt.value)
+                );
+        pickListMoveItem(from, to, values, hidden, isSelected);
+    };
+
+    window.pickListMoveAll = (from, to, hidden, isSelected) => {
+        const values = new Set(Array.from(from.options).map((opt) => opt.value));
+        pickListMoveItem(from, to, values, hidden, isSelected);
+    };
+
+    /* Click Namespace Utilities */
+
+    Click.getUrlParams = (url) => {
+        if (!url || url === 'undefined') {
+            return null;
+        }
+        const start = url.indexOf('?');
+        if (start === -1) {
+            return null;
+        }
+        const searchParams = new URLSearchParams(url.slice(start + 1));
+        const params = [];
+        for (const [name, value] of searchParams.entries()) {
+            params.push({name, value});
+        }
+        return params;
+    };
+
+    Click.submitLinkAction = (link, formId) => {
+        const params = Click.getUrlParams(link.href);
+        if (!params) {
+            return false;
+        }
+        const form = document.getElementById(formId);
+        if (!form) {
+            return false;
+        }
+        for (const param of params) {
+            const input = document.createElement('input');
+            input.type = 'hidden';
+            input.name = param.name;
+            input.value = param.value;
+            form.appendChild(input);
+        }
+        form.submit();
         return false;
-    } else {
+    };
+
+    Click.getTabSheetNumber = (id) => {
+        const node = document.getElementById(id);
+        if (!node)
+            return 1;
+        const sheet = node.closest('[id^="tab-sheet-"]');
+        return sheet ? sheet.id.slice(10) : 1;
+    };
+
+    Click.isTabSheet = (node) => {
+        if (!node)
+            return false;
+        const id = node.getAttribute('id');
+        return Boolean(id && id.includes('tab-sheet-'));
+    };
+
+    Click.validateTabbedForm = (msgs, id, align, style) => {
+        let errorsHtml = '';
+        let focusFieldId = null;
+
+        for (const value of msgs) {
+            if (value != null) {
+                const index = value.lastIndexOf('|');
+                const fieldMsg = value.slice(0, index);
+                const fieldId = value.slice(index + 1);
+
+                if (focusFieldId === null) {
+                    focusFieldId = fieldId;
+                }
+
+                const styleAttr = style != null ? `" style="${style}` : '';
+                errorsHtml += `<tr class="errors"><td class="errors" align="${align}${styleAttr}">`
+                        + `<a class="error" href="javascript:onShowTab(Click.getTabSheetNumber('${fieldId}'));setFocus('${fieldId}');">`
+                        + `${fieldMsg}</a></td></tr>`;
+            }
+        }
+
+        if (errorsHtml.length > 0) {
+            document.getElementById(`${id}-errorsDiv`).innerHTML = `<table class="errors">${errorsHtml}</table>`;
+            document.getElementById(`${id}-errorsTr`).style.display = 'inline';
+            setFocus(focusFieldId);
+            return false;
+        }
+
         return true;
-    }
-}
+    };
+})();

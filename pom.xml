@@ -293,24 +293,49 @@
         <pluginManagement>
             <plugins>
                 <plugin>
-                    <groupId>net.alchim31.maven</groupId>
-                    <artifactId>yuicompressor-maven-plugin</artifactId>
-                    <version>1.5.1</version>
+                    <groupId>com.samaxes.maven</groupId>
+                    <artifactId>minify-maven-plugin</artifactId>
+                    <version>1.7.6</version>
+                    <dependencies>
+                        <dependency>
+                            <groupId>org.codehaus.plexus</groupId>
+                            <artifactId>plexus-utils</artifactId>
+                            <version>3.5.1</version>
+                        </dependency>
+                    </dependencies>                    
                     <configuration>
-                        <statistics>true</statistics>
-                        <jswarn>false</jswarn>
-                        <suffix>.min</suffix>
-                        <outputDirectory>${project.build.directory}/generated-res</outputDirectory>
-                        <excludes>
-                            <exclude>**/*.min.js</exclude>
-                            <exclude>**/*.min.css</exclude>
-                        </excludes>
+                        <charset>UTF-8</charset>
+                        <webappSourceDir>${basedir}/src/main/resources</webappSourceDir>
+                        <webappTargetDir>${project.build.directory}/generated-res</webappTargetDir>
+                        <cssSourceDir>META-INF/resources</cssSourceDir>
+                        <cssTargetDir>META-INF/resources</cssTargetDir>
+                        <cssSourceIncludes>
+                            <cssSourceInclude>**/*.css</cssSourceInclude>
+                        </cssSourceIncludes>
+                        <cssSourceExcludes>
+                            <cssSourceExclude>**/*.min.css</cssSourceExclude>
+                        </cssSourceExcludes>
+                        <jsSourceDir>META-INF/resources</jsSourceDir>
+                        <jsTargetDir>META-INF/resources</jsTargetDir>
+                        <jsSourceIncludes>
+                            <jsSourceInclude>**/*.js</jsSourceInclude>
+                        </jsSourceIncludes>
+                        <jsSourceExcludes>
+                            <jsSourceExclude>**/*.min.js</jsSourceExclude>
+                            <jsSourceExclude>**/prototype/**</jsSourceExclude>
+                        </jsSourceExcludes>                        
+                        <nosuffix>false</nosuffix>
+                        <skipMerge>true</skipMerge>
+                        <jsEngine>CLOSURE</jsEngine>
+                        <closureLanguageIn>ECMASCRIPT6</closureLanguageIn>
+                        <closureLanguageOut>ECMASCRIPT5_STRICT</closureLanguageOut>
                     </configuration>
                     <executions>
                         <execution>
+                            <id>default-minify</id>
                             <phase>prepare-package</phase>
                             <goals>
-                                <goal>compress</goal>
+                                <goal>minify</goal>
                             </goals>
                         </execution>
                     </executions>
