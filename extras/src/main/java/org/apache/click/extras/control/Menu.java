@@ -29,8 +29,6 @@ import javax.servlet.http.HttpServletRequest;
 import org.apache.click.Context;
 import org.apache.click.control.AbstractControl;
 import org.apache.click.element.CssImport;
-import org.apache.click.element.JsImport;
-import org.apache.click.element.JsScript;
 import org.apache.click.extras.security.AccessController;
 import org.apache.click.extras.security.RoleAccessController;
 import org.apache.click.service.ConfigService;
@@ -1044,8 +1042,6 @@ public class Menu extends AbstractControl {
      *
      * <ul>
      * <li><code>click/menu.css</code></li>
-     * <li><code>click/control.js</code></li>
-     * <li><code>click/menu-fix-ie6.js</code> (fixes IE6 menu burnthrough and hover issues)</li>
      * </ul>
      *
      * @see org.apache.click.Control#getHeadElements()
@@ -1054,8 +1050,7 @@ public class Menu extends AbstractControl {
      */
     @Override
     public List<org.apache.click.element.Element> getHeadElements() {
-        String id = getId();
-        if (id == null) {
+        if (getId() == null) {
             throw new IllegalStateException("Menu name is not set");
         }
 
@@ -1067,30 +1062,6 @@ public class Menu extends AbstractControl {
 
             CssImport cssImport = new CssImport("/click/menu.css", versionIndicator);
             headElements.add(cssImport);
-
-            JsImport jsImport = new JsImport("/click/control.js", versionIndicator);
-            headElements.add(jsImport);
-
-            jsImport = new JsImport("/click/menu-fix-ie6.js", versionIndicator);
-            jsImport.setConditionalComment(JsImport.IF_LESS_THAN_IE7);
-            headElements.add(jsImport);
-
-            JsScript script = new JsScript();
-            script.setId(id + "-js-setup");
-
-            // Script must be executed as soon as browser dom is ready
-            script.setExecuteOnDomReady(true);
-            script.setConditionalComment(JsImport.IF_LESS_THAN_IE7);
-
-            HtmlStringBuffer buffer = new HtmlStringBuffer();
-            buffer.append(" if(typeof Click != 'undefined' && typeof Click.menu != 'undefined') {\n");
-            buffer.append("   if(typeof Click.menu.fixHiddenMenu != 'undefined') {\n");
-            buffer.append("     Click.menu.fixHiddenMenu(\"").append(id).append("\");\n");
-            buffer.append("     Click.menu.fixHover(\"").append(id).append("\");\n");
-            buffer.append("   }\n");
-            buffer.append(" }\n");
-            script.setContent(buffer.toString());
-            headElements.add(script);
         }
 
         return headElements;

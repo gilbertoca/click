@@ -20,17 +20,12 @@ package org.apache.click.extras.control;
 
 import java.text.MessageFormat;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import org.apache.click.Context;
 import org.apache.click.control.Field;
-import org.apache.click.element.CssImport;
-import org.apache.click.element.Element;
-import org.apache.click.element.JsImport;
-import org.apache.click.util.ClickUtils;
 import org.apache.click.util.HtmlStringBuffer;
 
 /**
@@ -191,35 +186,6 @@ public class ColorPicker extends Field {
     // Public Attributes ------------------------------------------------------
 
     /**
-     * Return the ColorPicker HTML HEAD elements for the following
-     * resources:
-     * <p/>
-     * <ul>
-     * <li><code>click/colorpicker/colorpicker.css</code></li>
-     * <li><code>click/prototype/prototype.js</code></li>
-     * <li><code>click/colorpicker/colorpicker.js</code></li>
-     * </ul>
-     *
-     * @see org.apache.click.Control#getHeadElements()
-     *
-     * @return the HTML HEAD elements for the control
-     */
-    @Override
-    public List<Element> getHeadElements() {
-        if (headElements == null) {
-            headElements = super.getHeadElements();
-
-            Context context = getContext();
-            String versionIndicator = ClickUtils.getResourceVersionIndicator(context);
-
-            headElements.add(new CssImport("/click/colorpicker/colorpicker.css", versionIndicator));
-            headElements.add(new JsImport("/click/prototype/prototype.js", versionIndicator));
-            headElements.add(new JsImport("/click/colorpicker/colorpicker.js", versionIndicator));
-        }
-        return headElements;
-    }
-
-    /**
      * Whether the TextField to enter the color hex number should be shown or
      * not. Default is true
      *
@@ -306,9 +272,9 @@ public class ColorPicker extends Field {
         values.put("path", context.getRequest().getContextPath());
 
         if (isColor(getValue())) {
-            values.put("back_color", getValue());
+            values.put("back_color", normalizeHex6(getValue()));
         } else {
-            values.put("back_color", "#FFFFFF");
+            values.put("back_color", "#000000");
         }
         values.put("value", getValue());
 
@@ -413,5 +379,14 @@ public class ColorPicker extends Field {
         }
 
     }
+    
+    private String normalizeHex6(String hex) {
+        if (hex != null && hex.length() == 4) {
+            return "#" + hex.charAt(1) + hex.charAt(1)
+                       + hex.charAt(2) + hex.charAt(2)
+                       + hex.charAt(3) + hex.charAt(3);
+        }
+        return hex;
+    }    
 
 }

@@ -23,30 +23,31 @@ import java.util.List;
 import junit.framework.TestCase;
 import org.apache.click.MockContext;
 import org.apache.click.Page;
-import org.apache.click.element.Element;
 
 public class AutoCompleteTextFieldTest extends TestCase {
     
     public void testParameterRendering() {
-        MockContext mockContext = MockContext.initContext();
-        
-        AutoCompleteTextField field = new AutoCompleteTextField("id") {
+        MockContext.initContext();
 
+        AutoCompleteTextField field = new AutoCompleteTextField("id") {
             @Override
             public List<?> getAutoCompleteList(String criteria) {
-                return new ArrayList();
+                return new ArrayList<>();
             }
         };
 
-        // Set parameter
         field.setParameter("a", "b");
 
         Page p = new Page();
         p.addControl(field);
 
-        String expected = "new Ajax.Autocompleter('id','id-auto-complete-div','/mock/mock.htm',{parameters: 'id=1&a=b',minChars:1});});";
-        Element e = field.getHeadElements().get(5);
-        assertTrue(e.toString().contains(expected));
+        assertEquals(2, field.getHeadElements().size());
+        assertTrue(field.getHeadElements().get(1).toString().contains("/click/autocomplete.js"));
+
+        String html = field.toString();
+        assertTrue(html.contains("data-click-control=\"autocomplete\""));
+        assertTrue(html.contains("data-click-params=\"a=b\""));
+        assertTrue(html.contains("data-click-ac-options=\"minChars:1\""));
     }
 
 }
