@@ -6,7 +6,7 @@
 // "License"); you may not use this file except in compliance
 // with the License.  You may obtain a copy of the License at
 //
-//   http://www.apache.org/licenses/LICENSE-2.0
+//   http://apache.org
 //
 // Unless required by applicable law or agreed to in writing,
 // software distributed under the License is distributed on an
@@ -16,139 +16,99 @@
 // under the License.
 
 /*
- * This script provides cookie manipulation functionality to the Click Tree control.
- * Two cookies are used to track the expanded nodes and collapsed nodes.
- * 
- * When node expands, the node's id is added to the first cookie and
- * removed form the second cookie. When a node is collapsed the id
- * is removed from the first cookie and added to the second.
+ * Cookie manipulation helpers for the Click Tree control.
+ * Depends on /click/tree/tree.js.
  */
-
-/*
- * Find and return the cookie with specified name
- */
-function getCookie(name) {
-    if (document.cookie.length>0) {
-        var start=document.cookie.indexOf(name + "=");
-        if (start!=-1) {
-            start=start + name.length+1;
-            end=document.cookie.indexOf(";",start);
-            if (end==-1) {
-                end=document.cookie.length;
+(() => {
+    'use strict';
+    window.getCookie = (name) => {
+        if (!document.cookie) {
+            return '';
+        }
+        const prefix = `${name}=`;
+        const parts = document.cookie.split(';');
+        for (const part of parts) {
+            const trimmed = part.trim();
+            if (trimmed.startsWith(prefix)) {
+                return decodeURIComponent(trimmed.slice(prefix.length));
             }
-            return unescape(document.cookie.substring(start,end));
-        } 
-    }
-    return "";
-}
+        }
+        return '';
+    };
 
-/*
- * Sets a new cookie with the specified parameters
- */
-function setCookie(name, value, expires, path, domain, secure ) {
-    var today = new Date();
-    today.setTime(today.getTime());
+    window.setCookie = (name, value, expires, path, domain, secure) => {
+        let cookieStr = `${name}=${encodeURIComponent(value)}`;
+        if (expires) {
+            const expireDate = new Date(Date.now() + expires * 86400000);
+            cookieStr += `;expires=${expireDate.toUTCString()}`;
+        }
+        if (path) {
+            cookieStr += `;path=${path}`;
+        }
+        if (domain) {
+            cookieStr += `;domain=${domain}`;
+        }
+        if (secure) {
+            cookieStr += ';secure';
+        }
+        document.cookie = cookieStr;
+    };
 
-    if (expires) {
-        expires = expires * 1000 * 60 * 60 * 24;
-    }
+    window.arrayContains = (ar, value) => ar.includes(String(value));
 
-    var expireDate = new Date( today.getTime() + (expires) );
-    document.cookie = name+'='+escape(value) +
-    ((expires) ? ';expires='+expireDate.toGMTString() : '') + 
-    ((path) ? ';path=' + path : '') +
-    ((domain) ? ';domain=' + domain : '') +
-    ((secure) ? ';secure' : '');
-}
+    window.removeValues = (ar, value) => {
+        const target = String(value);
+        for (let i = ar.length - 1; i >= 0; i--) {
+            if (ar[i] === target) {
+                ar.splice(i, 1);
+            }
+        }
+        return ar;
+    };
 
-/*
- * This method is called from html. Add or remove nodeId
- * from the cookie values.
- */
-function handleCookie(object, event, expandId, nodeId, expandedCookieName, collapsedCookieName) {
-    stopPropagation(event);
-    var span = document.getElementById(expandId);
+    window.addCookieValue = (expandedCookieName, value) => {
+        let cookie = window.getCookie(expandedCookieName);
+        let result = '';
 
-    var modified=false;
-    if(isClassExpanded(span)) {
-        addCookieValue(expandedCookieName, nodeId);
-        removeCookieValue(collapsedCookieName, nodeId);
-    } else {
-        removeCookieValue(expandedCookieName, nodeId);
-        addCookieValue(collapsedCookieName, nodeId);
-    }
-}
+        if (!cookie || cookie.startsWith('""')) {
+            result = `"${value}"`;
+        } else {
+            cookie = cookie.replace(/"/g, '');
+            const ar = cookie ? cookie.split(',') : [];
+            if (window.arrayContains(ar, value)) {
+                return false;
+            }
+            ar.push(String(value));
+            result = `"${ar.join(',')}"`;
+        }
 
-/*
- * Add cookie value to the specified cookie. Returns
- * true if the cookie was modified, false otherwise
- */
-function addCookieValue(expandedCookieName, value) {
-    var cookie = getCookie(expandedCookieName);
-    var result='';
+        window.setCookie(expandedCookieName, result, 0, '/');
+        return true;
+    };
 
-    if(cookie == null || cookie.length == 0 || cookie.indexOf('""') == 0) {
-        result='"'+value+'"';
-    } else {
-        //remove any quotes
-        cookie=cookie.replace(/"/g,'');
-
-        var ar = cookie.split(',');
-
-        //check incase of duplicates
-        if(arrayContains(ar,value)){
+    window.removeCookieValue = (expandedCookieName, value) => {
+        let cookie = window.getCookie(expandedCookieName);
+        if (!cookie || cookie.startsWith('""')) {
             return false;
         }
-        result='"'+cookie+','+value+'"';
-    }
+        cookie = cookie.replace(/"/g, '');
+        const ar = window.removeValues(cookie.split(','), value);
+        const result = `"${ar.join(',')}"`;
 
-    setCookie(expandedCookieName, result, 0, '/');
-    return true;
-}
+        window.setCookie(expandedCookieName, result, 0, '/');
+        return true;
+    };
 
-/*
- * Remove cookie value from the specified cookie. Returns
- * true if the cookie was modified, false otherwise
- */
-function removeCookieValue(expandedCookieName, value) {
-    var cookie = getCookie(expandedCookieName);
-    if(cookie == null || cookie.length <= 0 || cookie.indexOf('""') == 0) {
-        return false;
-    }
-    //remove any quotes
-    cookie=cookie.replace(/"/g,'');
-    var ar=cookie.split(',');
+    window.handleCookie = (object, event, expandId, nodeId, expandedCookieName, collapsedCookieName) => {
+        window.stopPropagation(event);
+        const span = document.getElementById(expandId);
 
-    //remove all values even duplicates
-    ar=removeValues(ar, value);
-    var result='"'+ar.join(',')+'"';
-
-    setCookie(expandedCookieName, result, 0, '/');
-    return true;
-}
-
-/*
- * Returns true if the array contains the value, false otherwise
- */
-function arrayContains(ar, value) {
-    var i=0;
-    for(var i=0;i<ar.length;i++) {
-        if(ar[i]==value) {
-            return true;
+        if (window.isClassExpanded(span)) {
+            window.addCookieValue(expandedCookieName, nodeId);
+            window.removeCookieValue(collapsedCookieName, nodeId);
+        } else {
+            window.removeCookieValue(expandedCookieName, nodeId);
+            window.addCookieValue(collapsedCookieName, nodeId);
         }
-    }
-    return false;
-}
-
-/*
- * Remove values from the array
- */
-function removeValues(ar, value) {
-    var i=0;
-    for(var i=0;i<ar.length;i++) {
-        if (ar[i]==value) {
-            ar.splice(i, 1);
-        }
-    }
-    return ar;
-}
+    };
+})();
