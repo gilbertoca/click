@@ -33,12 +33,10 @@ import org.apache.click.dataprovider.DataProvider;
 import org.apache.click.element.CssImport;
 import org.apache.click.element.Element;
 import org.apache.click.element.JsImport;
-import org.apache.click.element.JsScript;
 import org.apache.click.service.ConfigService;
 import org.apache.click.service.PropertyService;
 import org.apache.click.util.ClickUtils;
 import org.apache.click.util.HtmlStringBuffer;
-import org.apache.commons.text.StringEscapeUtils;
 import org.apache.commons.lang3.StringUtils;
 
 /**
@@ -158,18 +156,12 @@ import org.apache.commons.lang3.StringUtils;
  * <h3>CSS and JavaScript resources</h3>
  *
  * The CheckList control makes use of the following resources
- * (which Click automatically deploys to the application directories,
- * <code>/click/checklist</code> and <code>/click/prototype</code>):
+ * (which Click automatically deploys to the application directory,
+ * <code>/click/checklist</code>:
  *
  * <ul>
  * <li><code>click/checklist/checklist.css</code></li>
  * <li><code>click/checklist/checklist.js</code></li>
- * <li><code>click/prototype/builder.js</code></li>
- * <li><code>click/prototype/controls.js</code></li>
- * <li><code>click/prototype/dragdrop.js</code></li>
- * <li><code>click/prototype/effects.js</code></li>
- * <li><code>click/prototype/prototype.js</code></li>
- * <li><code>click/prototype/slider.js</code></li>
  * </ul>
  *
  * To import these CheckList files simply reference the variables
@@ -640,12 +632,6 @@ public class CheckList extends Field {
      * <ul>
      * <li><code>click/checklist/checklist.css</code></li>
      * <li><code>click/checklist/checklist.js</code></li>
-     * <li><code>click/prototype/builder.js</code></li>
-     * <li><code>click/prototype/controls.js</code></li>
-     * <li><code>click/prototype/dragdrop.js</code></li>
-     * <li><code>click/prototype/effects.js</code></li>
-     * <li><code>click/prototype/prototype.js</code></li>
-     * <li><code>click/prototype/slider.js</code></li>
      * </ul>
      *
      * @see org.apache.click.Control#getHeadElements()
@@ -660,59 +646,8 @@ public class CheckList extends Field {
 
             headElements = super.getHeadElements();
 
-            headElements.add(new CssImport("/click/checklist/checklist.css",
-                versionIndicator));
-            headElements.add(new JsImport("/click/checklist/checklist.js",
-                versionIndicator));
-
-            if (isSortable()) {
-                headElements.add(new JsImport("/click/prototype/prototype.js",
-                    versionIndicator));
-                headElements.add(new JsImport("/click/prototype/builder.js",
-                    versionIndicator));
-                headElements.add(new JsImport("/click/prototype/effects.js",
-                    versionIndicator));
-                headElements.add(new JsImport("/click/prototype/dragdrop.js",
-                    versionIndicator));
-                headElements.add(new JsImport("/click/prototype/controls.js",
-                    versionIndicator));
-                headElements.add(new JsImport("/click/prototype/slider.js",
-                    versionIndicator));
-            }
-        }
-
-        String checkListId = getId();
-        JsScript script = new JsScript();
-        script.setId(checkListId + "-js-setup");
-
-        if (!headElements.contains(script)) {
-            script.setExecuteOnDomReady(true);
-
-            HtmlStringBuffer buffer = new HtmlStringBuffer(50);
-
-            if (isSortable()) {
-                if (getHeight() != null) {
-                    buffer.append("Position.includeScrollOffset = true;\n");
-                }
-                // Script to execute
-                buffer.append("Sortable.create('");
-                buffer.append(StringEscapeUtils.escapeEcmaScript(checkListId));
-                buffer.append("-ul'");
-
-                if (getHeight() != null) {
-                    buffer.append(", { scroll : '");
-                    buffer.append(StringEscapeUtils.escapeEcmaScript(checkListId));
-                    buffer.append("'}");
-                }
-                buffer.append(");");
-
-            } else {
-                buffer.append("initChecklist('");
-                buffer.append(StringEscapeUtils.escapeEcmaScript(checkListId));
-                buffer.append("-ul');\n");
-            }
-            script.setContent(buffer.toString());
-            headElements.add(script);
+            headElements.add(new CssImport("/click/checklist/checklist.css", versionIndicator));
+            headElements.add(new JsImport("/click/checklist/checklist.js", versionIndicator));
         }
 
         return headElements;
@@ -766,9 +701,8 @@ public class CheckList extends Field {
         optionList = options;
     }
     /**
-     * Whether the list should be drag-drop sortable. This is supported by
-     * scriptaculous. Note when the list also has a size than this might not work
-     * on different browsers.
+     * Whether the list should be drag-drop sortable. Note when the list also 
+     * has a size than this might not work on different browsers.
      *
      * @param sortable default is false.
      */
@@ -1080,6 +1014,9 @@ public class CheckList extends Field {
         // the ul tag
         buffer.elementStart("ul");
         buffer.append(" id=\"").append(getId()).append("-ul\"");
+        if (sortable) {
+            buffer.appendAttribute("data-click-sortable", "true");
+        }
         buffer.closeTag();
 
         // the options
