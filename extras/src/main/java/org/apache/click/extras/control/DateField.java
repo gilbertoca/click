@@ -26,6 +26,10 @@ import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
 
 import org.apache.click.Context;
 import org.apache.click.control.TextField;
@@ -309,6 +313,66 @@ public class DateField extends TextField {
     }
 
     /**
+     * Return the field LocalDate value, or null if value was empty or a parsing
+     * error occurred.
+     *
+     * @return the field LocalDate value
+     */
+    public LocalDate getLocalDate() {
+        Date d = getDate();
+        if (d == null) {
+            return null;
+        }
+        return Instant.ofEpochMilli(d.getTime())
+            .atZone(ZoneId.systemDefault())
+            .toLocalDate();
+    }
+
+    /**
+     * Set the field LocalDate value.
+     *
+     * @param localDate the LocalDate value to set
+     */
+    public void setLocalDate(LocalDate localDate) {
+        if (localDate == null) {
+            setDate(null);
+        } else {
+            Date d = Date.from(localDate.atStartOfDay(ZoneId.systemDefault()).toInstant());
+            setDate(d);
+        }
+    }
+
+    /**
+     * Return the field LocalDateTime value, or null if value was empty or a
+     * parsing error occurred.
+     *
+     * @return the field LocalDateTime value
+     */
+    public LocalDateTime getLocalDateTime() {
+        Date d = getDate();
+        if (d == null) {
+            return null;
+        }
+        return Instant.ofEpochMilli(d.getTime())
+            .atZone(ZoneId.systemDefault())
+            .toLocalDateTime();
+    }
+
+    /**
+     * Set the field LocalDateTime value.
+     *
+     * @param localDateTime the LocalDateTime value to set
+     */
+    public void setLocalDateTime(LocalDateTime localDateTime) {
+        if (localDateTime == null) {
+            setDate(null);
+        } else {
+            Date d = Date.from(localDateTime.atZone(ZoneId.systemDefault()).toInstant());
+            setDate(d);
+        }
+    }
+    
+    /**
      * Return the SimpleDateFormat for the {@link #formatPattern} property.
      *
      * @return the SimpleDateFormat for the formatPattern
@@ -449,6 +513,7 @@ public class DateField extends TextField {
             throw new IllegalArgumentException("Null pattern parameter");
         }
         formatPattern = pattern;
+        dateFormat = null;
         calendarPattern = parseDateFormatPattern(pattern);
     }
 
@@ -521,15 +586,17 @@ public class DateField extends TextField {
      */
     @Override
     public void setValueObject(Object object) {
-        if (object != null) {
-            if (Date.class.isAssignableFrom(object.getClass())) {
-                setDate((Date) object);
-
-            } else {
-                String msg =
-                    "Invalid object class: " + object.getClass().getName();
-                throw new IllegalArgumentException(msg);
-            }
+        if (object == null) {
+            setDate(null);
+        } else if (object instanceof Date) {
+            setDate((Date) object);
+        } else if (object instanceof LocalDate) {
+            setLocalDate((LocalDate) object);
+        } else if (object instanceof LocalDateTime) {
+            setLocalDateTime((LocalDateTime) object);
+        } else {
+            String msg = "Invalid object class: " + object.getClass().getName();
+            throw new IllegalArgumentException(msg);
         }
     }
 

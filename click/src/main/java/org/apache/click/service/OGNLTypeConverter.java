@@ -127,48 +127,58 @@ public class OGNLTypeConverter implements TypeConverter {
         if (toType == String.class) {
             return OgnlOps.stringValue(value);
         }
-        // CLK-56
+
+        // CLK-56 / CLK-66
         // Java Time (JSR-310) Conversions
         if (toType == LocalDate.class) {
+            if (value instanceof LocalDate) {
+                return value;
+            }
+            if (value instanceof LocalDateTime) {
+                return ((LocalDateTime) value).toLocalDate();
+            }
+            if (value instanceof java.util.Date) {
+                return java.time.Instant.ofEpochMilli(((java.util.Date) value).getTime())
+                        .atZone(ZoneId.systemDefault())
+                        .toLocalDate();
+            }
             String str = value.toString().trim();
-            return str.isEmpty() ? null : LocalDate.parse(str); // Default ISO_LOCAL_DATE (yyyy-MM-dd)
+            return str.isEmpty() ? null : LocalDate.parse(str);
         }
 
         if (toType == LocalDateTime.class) {
+            if (value instanceof LocalDateTime) {
+                return value;
+            }
+            if (value instanceof LocalDate) {
+                return ((LocalDate) value).atStartOfDay();
+            }
+            if (value instanceof java.util.Date) {
+                return java.time.Instant.ofEpochMilli(((java.util.Date) value).getTime())
+                        .atZone(ZoneId.systemDefault())
+                        .toLocalDateTime();
+            }
             String str = value.toString().trim();
             if (str.isEmpty()) {
                 return null;
             }
-            // Handle HTML5 datetime-local fields which replace 'T' with a space character sometimes
             return LocalDateTime.parse(str.replace(" ", "T"));
         }
 
         if (toType == LocalTime.class) {
+            if (value instanceof LocalTime) {
+                return value;
+            }
+            if (value instanceof LocalDateTime) {
+                return ((LocalDateTime) value).toLocalTime();
+            }
+            if (value instanceof java.util.Date) {
+                return java.time.Instant.ofEpochMilli(((java.util.Date) value).getTime())
+                        .atZone(ZoneId.systemDefault())
+                        .toLocalTime();
+            }
             String str = value.toString().trim();
-            return str.isEmpty() ? null : LocalTime.parse(str); // Default ISO_LOCAL_TIME (HH:mm:ss)
-        }
-        
-        // Date Conversions using modernized getTimeFromDateString
-        if (toType == java.util.Date.class || toType == java.sql.Date.class
-                || toType == java.sql.Time.class || toType == java.sql.Timestamp.class) {
-
-            long time = getTimeFromDateString(value.toString());
-            if (time == Long.MIN_VALUE) {
-                return null;
-            }
-
-            if (toType == java.util.Date.class) {
-                return new java.util.Date(time);
-            }
-            if (toType == java.sql.Date.class) {
-                return new java.sql.Date(time);
-            }
-            if (toType == java.sql.Time.class) {
-                return new java.sql.Time(time);
-            }
-            if (toType == java.sql.Timestamp.class) {
-                return new java.sql.Timestamp(time);
-            }
+            return str.isEmpty() ? null : LocalTime.parse(str);
         }
 
         return null;

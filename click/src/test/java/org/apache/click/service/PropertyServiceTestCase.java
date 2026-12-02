@@ -110,5 +110,15 @@ public abstract class PropertyServiceTestCase extends TestCase {
         // 4. Edge Case: Empty strings should map to null gracefully
         propertyService.setValue(parentObject, "localDate", "");
         assertNull(parentObject.getLocalDate());
+        
+        // 5. java.util.Date -> LocalDate / LocalDateTime conversion (Form.copyTo with DateField)
+        java.time.LocalDateTime expectedLdt = java.time.LocalDateTime.of(2026, 8, 28, 15, 30, 0);
+        java.util.Date utilDate = java.util.Date.from(
+                expectedLdt.atZone(java.time.ZoneId.systemDefault()).toInstant());
+        propertyService.setValue(parentObject, "localDate", utilDate);
+        assertEquals(java.time.LocalDate.of(2026, 8, 28), parentObject.getLocalDate());
+
+        propertyService.setValue(parentObject, "localDateTime", utilDate);
+        assertEquals(expectedLdt, parentObject.getLocalDateTime());        
     }
 }

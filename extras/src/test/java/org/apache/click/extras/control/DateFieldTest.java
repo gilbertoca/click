@@ -144,6 +144,36 @@ public class DateFieldTest extends TestCase {
 
         assertEquals(1, matches);
     }
+    
+    /**
+     * CLK-56 / CLK-66
+     */
+    public void testJavaTimeSupport() {
+        MockContext mockContext = MockContext.initContext();
+        mockContext.setLocale(Locale.US);
+
+        DateField dateField = new DateField("dateField");
+        dateField.setFormatPattern("dd/MM/yyyy");
+
+        java.time.LocalDate ld = java.time.LocalDate.of(2026, 8, 28);
+        dateField.setLocalDate(ld);
+        assertEquals("28/08/2026", dateField.getValue());
+        assertEquals(ld, dateField.getLocalDate());
+
+        dateField.setValueObject(ld);
+        assertEquals(ld, dateField.getLocalDate());
+
+        dateField.setFormatPattern("dd/MM/yyyy HH:mm");
+        java.time.LocalDateTime ldt = java.time.LocalDateTime.of(2026, 8, 28, 15, 30);
+        dateField.setLocalDateTime(ldt);
+        assertEquals("28/08/2026 15:30", dateField.getValue());
+        assertEquals(ldt, dateField.getLocalDateTime());
+
+        dateField.setLocalDate(null);
+        assertNull(dateField.getDate());
+        assertNull(dateField.getLocalDate());
+        assertNull(dateField.getLocalDateTime());
+    }
 
     public class MyDateField extends DateField {
         private static final long serialVersionUID = 1L;
