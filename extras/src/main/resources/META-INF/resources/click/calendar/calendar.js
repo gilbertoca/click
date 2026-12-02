@@ -312,7 +312,7 @@
                 this.viewDate.setFullYear(Number(this.yearSelect.value));
                 this.refresh();
             });
-            header.append(prevBtn, nextBtn, this.monthSelect, this.yearSelect);
+            header.append(prevBtn, this.monthSelect, this.yearSelect, nextBtn);
             this.root.appendChild(header);
             // Grid
             const body = document.createElement('div');

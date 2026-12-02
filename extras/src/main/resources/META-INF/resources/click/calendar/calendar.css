@@ -1,0 +1,200 @@
+/*
+ * Licensed to the Apache Software Foundation (ASF) under one
+ * or more contributor license agreements.  See the NOTICE file
+ * distributed with this work for additional information
+ * regarding copyright ownership.  The ASF licenses this file
+ * to you under the Apache License, Version 2.0 (the
+ * "License"); you may not use this file except in compliance
+ * with the License.  You may obtain a copy of the License at
+ *
+ *   http://apache.org
+ *
+ * Unless required by applicable law or agreed to in writing,
+ * software distributed under the License is distributed on an
+ * "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+ * KIND, either express or implied.  See the License for the
+ * specific language governing permissions and limitations
+ * under the License.
+ */
+
+.calendar_date_select {
+  --cds-bg: #fff;
+  --cds-text: #fff;
+  --cds-border: #777;
+  --cds-header-bg: #ccc;
+  --cds-header-border: #aaa;
+  --cds-header-text: #000;
+  --cds-th-bg: #aaa;
+  --cds-th-border: #777;
+  --cds-th-text: #fff;
+  --cds-cell-bg: #fff;
+  --cds-cell-text: #000;
+  --cds-cell-border: #ddd;
+  --cds-weekend-bg: #eee;
+  --cds-other-text: #ccc;
+  --cds-selected-bg: #777;
+  --cds-selected-text: #fff;
+  --cds-hover-bg: #ccc;
+  --cds-today-border: #999;
+  --cds-disabled-text: #e6e6e6;
+  --cds-buttons-bg: #555;
+  --cds-buttons-text: #fff;
+
+  box-sizing: border-box;
+  background-color: var(--cds-bg);
+  color: var(--cds-text);
+  border: 1px solid var(--cds-border);
+  display: block;
+  width: 260px;
+  z-index: 1000;
+  font-family: system-ui, -apple-system, sans-serif;
+  line-height: 1.2;
+}
+
+.calendar_date_select * {
+  box-sizing: border-box;
+}
+
+.calendar_date_select .cds_header {
+  background-color: var(--cds-header-bg);
+  border-bottom: 2px solid var(--cds-header-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 3px;
+  padding: 3px 4px;
+  min-height: 26px;
+}
+
+.calendar_date_select .cds_header a.prev,
+.calendar_date_select .cds_header a.next {
+  float: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: bold;
+  color: var(--cds-header-text) !important;
+  padding: 0;
+  margin: 0;
+}
+
+.calendar_date_select .cds_header a:hover {
+  color: #fff !important;
+}
+
+.calendar_date_select .cds_header select.month,
+.calendar_date_select .cds_header select.year,
+.calendar_date_select .cds_buttons select.hour,
+.calendar_date_select .cds_buttons select.minute {
+  display: inline-block;
+  width: auto;
+  min-width: 0;
+  height: 22px;
+  padding: 0 4px;
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.2;
+}
+
+.calendar_date_select .cds_header select.month {
+  flex: 1 1 auto;
+}
+
+.calendar_date_select .cds_header select.year {
+  width: 62px;
+  flex: 0 0 62px;
+}
+
+.calendar_date_select .cds_body table {
+  display: table;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.calendar_date_select .cds_body th,
+.calendar_date_select .cds_body td {
+  width: auto;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  text-align: center;
+  vertical-align: middle;
+}
+
+.calendar_date_select thead th {
+  height: 20px;
+  font-size: 11px;
+  font-weight: bold;
+  background-color: var(--cds-th-bg);
+  border-top: 1px solid var(--cds-th-border);
+  border-bottom: 1px solid var(--cds-th-border);
+  color: var(--cds-th-text) !important;
+}
+
+.calendar_date_select tbody td {
+  height: 22px;
+  font-size: 12px;
+  background-color: var(--cds-cell-bg);
+  border-bottom: 1px solid var(--cds-cell-border);
+}
+
+.calendar_date_select td.weekend {
+  background-color: var(--cds-weekend-bg);
+}
+
+.calendar_date_select td div {
+  color: var(--cds-cell-text);
+}
+
+.calendar_date_select td div.other {
+  color: var(--cds-other-text);
+}
+
+.calendar_date_select td.selected,
+.calendar_date_select tbody td.selected {
+  background-color: var(--cds-selected-bg);
+}
+
+.calendar_date_select td.selected div,
+.calendar_date_select tbody td.selected div {
+  color: var(--cds-selected-text);
+}
+
+.calendar_date_select td:hover,
+.calendar_date_select tbody td:hover {
+  background-color: var(--cds-hover-bg);
+}
+
+.calendar_date_select td.today,
+.calendar_date_select tbody td.today {
+  border: 1px dashed var(--cds-today-border);
+}
+
+.calendar_date_select td.disabled div {
+  color: var(--cds-disabled-text);
+}
+
+.calendar_date_select .cds_buttons {
+  text-align: center;
+  padding: 5px 0;
+  background-color: var(--cds-buttons-bg);
+  color: var(--cds-buttons-text);
+}
+
+.calendar_date_select .cds_buttons a {
+  color: var(--cds-buttons-text);
+  font-size: 10px;
+}
+
+.fieldWithErrors .calendar_date_select {
+  border: 2px solid red;
+}

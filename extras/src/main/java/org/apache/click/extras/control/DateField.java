@@ -654,7 +654,7 @@ public class DateField extends TextField {
             headElements = super.getHeadElements();
 
             String versionIndicator = ClickUtils.getResourceVersionIndicator(getContext());
-
+            headElements.add(new CssImport("/click/calendar/calendar.css", versionIndicator));
             headElements.add(new CssImport("/click/calendar/" + getStyle() + ".css", versionIndicator));
             headElements.add(new JsImport("/click/control.js", versionIndicator));
             headElements.add(new JsImport("/click/calendar/calendar.js",
