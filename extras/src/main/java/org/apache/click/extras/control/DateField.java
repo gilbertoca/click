@@ -43,7 +43,8 @@ import org.apache.commons.lang3.StringUtils;
  * <table class='htmlHeader' cellspacing='6'>
  * <tr>
  * <td style="vertical-align:baseline">Date Field</td>
- * <td style="vertical-align:baseline"><input type='text' size='20' title='DateField Control' value='12 May 2009'/><img align='top' hspace='2' style='cursor:hand' src='calendar.gif' title='Calendar'/></td>
+ * <td style="vertical-align:baseline"><input type='text' size='20' title='DateField Control' 
+ * value='12 May 2009'/><img align='top' hspace='2' style='cursor:hand' src='calendar.gif' title='Calendar'/></td>
  * </tr>
  * </table>
  *
@@ -74,28 +75,22 @@ import org.apache.commons.lang3.StringUtils;
  * <a name="resources"></a>
  * <h3>CSS and JavaScript resources</h3>
  *
- * The Calendar popup is provided by the <a target="_blank" class="external" href="http//www.prototypejs.org">Prototype</a>
- * based <a target="_blank" class="external" href="http://code.google.com/p/calendardateselect/">CalendarDateSelect</a>
- * library.
+ * The Calendar popup is provided by a self-contained Vanilla ES6+ script
+ * (<code>click/calendar/calendar.js</code>) with zero third-party library
+ * dependencies.
  * <p/>
- * <b>Please note:</b> if you don't want to have a dependency on the
- * Prototype library you can use the <a class="external" target="_blank" href="http://code.google.com/p/click-calendar/">Click Calendar</a>
- * CalendarField which is based on the <a class="external" target="_blank" href="http://www.dynarch.com/">Dynarch.com</a>
- * library. Consider this option when using an alternative JavaScript library
- * than Prototype, such as <a class="external" target="_blank" href="http://jquery.com">JQuery</a>.
- * <p/>
- * Alternatively you can switch off the Calendar popup by setting the
+ * Alternatively you can switch off the Calendar popup by setting
  * {@link #setShowCalendar(boolean)} to false. No JavaScript and CSS will be
  * included when this option is false.
  * <p/>
  * The DateField control makes use of the following resources
- * (which Click automatically deploys to the application directories,
- * <code>/click/calendar</code> and <code>/click/prototype</code>):
+ * (which Click automatically deploys to the application directory
+ * <code>/click/calendar</code>):
  *
  * <ul>
  * <li><code>click/calendar/{style}.css</code> - where {style} is a specific Calendar style e.g. <code>default</code>, <code>red</code>, <code>blue</code> etc.</li>
- * <li><code>click/prototype/prototype.js</code></li>
- * <li><code>click/calendar/calendar_date_select.js</code></li>
+ * <li><code>click/control.js</code></li>
+ * <li><code>click/calendar/calendar.js</code></li>
  * </ul>
  *
  * The Calendar popup is created as a &lt;div&gt; element using JavaScript.
@@ -562,15 +557,11 @@ public class DateField extends TextField {
      * <li><code>click/calendar/{style}.css</code> - where {style} is a specific
      * Calendar style e.g. <code>default</code>, <code>red</code>, <code>blue</code> etc.</li>
      * <li><code>click/control.js</code></li>
-     * <li><code>click/prototype/prototype.js</code></li>
-     * <li><code>click/calendar/calendar_date_select.js</code></li>
-     * <li><code>click/calendar/{lang}.js</code> - where {lang} is the language
-     * specified by the browser e.g. <code>fr</code> (French), <code>de</code> (German)
-     * etc.</li>
+     * <li><code>click/calendar/calendar.js</code></li>
      * </ul>
      *
-     * This method delegates to {@link #addCalendarOptions(java.util.List)} to
-     * include the Calendar Options script.
+     * This method also invokes {@link #addCalendarOptions(java.util.List)} as an
+     * extension hook for subclasses.
      *
      * @see org.apache.click.Control#getHeadElements()
      *
@@ -597,13 +588,9 @@ public class DateField extends TextField {
 
             String versionIndicator = ClickUtils.getResourceVersionIndicator(getContext());
 
-            headElements.add(new CssImport("/click/calendar/" + getStyle()
-                + ".css", versionIndicator));
-            headElements.add(new JsImport("/click/control.js",
-                versionIndicator));
-            headElements.add(new JsImport("/click/prototype/prototype.js",
-                versionIndicator));
-            headElements.add(new JsImport("/click/calendar/calendar_date_select.js",
+            headElements.add(new CssImport("/click/calendar/" + getStyle() + ".css", versionIndicator));
+            headElements.add(new JsImport("/click/control.js", versionIndicator));
+            headElements.add(new JsImport("/click/calendar/calendar.js",
                 versionIndicator));
 
             String language = getLocale().getLanguage();
@@ -829,7 +816,7 @@ public class DateField extends TextField {
         if (!isReadonly() && !isDisabled()) {
             Context context = getContext();
             buffer.append("<img align=\"top\" ");
-            buffer.append("style=\"cursor:hand\" src=\"");
+            buffer.append("style=\"cursor:pointer\" src=\"");
             buffer.append(context.getRequest().getContextPath());
             buffer.append("/click/calendar/calendar");
             buffer.append(ClickUtils.getResourceVersionIndicator(context));
@@ -837,8 +824,14 @@ public class DateField extends TextField {
             String id = getId();
             if (id != null) {
                 buffer.append(" id=\"");
-                buffer.append(getId());
+                buffer.append(id);
                 buffer.append("-button\" ");
+                buffer.appendAttribute("data-click-control", "datefield-button");
+                buffer.appendAttribute("data-click-target", id);
+                buffer.appendAttribute("data-click-format", getCalendarPattern());
+                buffer.appendAttribute("data-click-show-time", String.valueOf(isShowTime()));
+                buffer.appendAttribute("data-click-min-year", String.valueOf(getMinimumYear()));
+                buffer.appendAttribute("data-click-max-year", String.valueOf(getMaximumYear()));
             }
 
             String calendarTitle = getMessage("calendar-image-title");
@@ -849,59 +842,21 @@ public class DateField extends TextField {
     }
 
     /**
-     * Add the calendar options as a script to the list of head elements.
+     * Hook method for adding custom calendar setup scripts to the list of head
+     * elements.
      * <p/>
-     * The default option script will render as (depending on the values):
-     *
-     * <pre class="prettyprint">
-     * Click.addLoadEvent(function() {
-     *   Event.observe('my-calendar-button', 'click', function(){
-     *     calendar = new CalendarDateSelect($('my-calendar'), {
-     *       minute_interval: 1,
-     *       popup_by: 'my-calendar-button',
-     *       embedded: false,
-     *       time: 'mixed',
-     *       formatValue: 'dd MMM yyyy',
-     *       year_range: [1930,2050]});
-     *     });
-     * }); </pre>
-     *
-     * You can override this method to set your own options using a
-     * {@link org.apache.click.element.JsScript}.
+     * As of CLK-66, default calendar options (format, time display, and year
+     * range) are rendered declaratively as {@code data-click-*} attributes on
+     * the calendar button in {@link #renderCalendarButton(HtmlStringBuffer)} and
+     * initialized automatically by {@code click/calendar/calendar.js}.
+     * <p/>
+     * Subclasses may still override this method to attach custom
+     * {@link org.apache.click.element.JsScript} configuration if needed.
      *
      * @param headElements the list of head elements to include for this control
      */
     protected void addCalendarOptions(List<Element> headElements) {
-        String fieldId = getId();
-
-        JsScript script = new JsScript();
-        script.setId(fieldId + "-js-setup");
-
-        // Note: the setup script is recreated and checked if it is contained in
-        // the headElement. This check cater for when the field is used by another
-        // Control using the fly-weight pattern eg. FormTable.
-        if (!headElements.contains(script)) {
-
-            // Script must be executed as soon as browser dom is ready
-            script.setExecuteOnDomReady(true);
-
-            HtmlStringBuffer buffer = new HtmlStringBuffer(150);
-
-            buffer.append("Event.observe('").append(fieldId).append("-button").append("', 'click', function(){");
-            buffer.append(" calendar = new CalendarDateSelect($('").append(fieldId).append("'), {");
-            buffer.append("  minute_interval: 1, popup_by: '").append(fieldId).append("-button").append("',");
-            buffer.append("  embedded: false,");
-            buffer.append("  footer: false,");
-            buffer.append("  buttons: ").append(isShowTime()).append(",");
-            buffer.append("  time: ").append(isShowTime() ? "'mixed'," : "false,");
-            buffer.append("  formatValue: '").append(getCalendarPattern()).append("',");
-            buffer.append("  year_range: [").append(getMinimumYear()).append(",").append(getMaximumYear()).append("]");
-            buffer.append(" });");
-            buffer.append("});");
-
-            script.setContent(buffer.toString());
-            headElements.add(script);
-        }
+        // Default options are handled declaratively via data-click-* attributes (CLK-66).
     }
 
     /**

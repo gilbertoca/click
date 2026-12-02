@@ -64,23 +64,19 @@ import org.apache.commons.lang3.StringUtils;
  * <a name="resources"></a>
  * <h3>CSS and JavaScript resources</h3>
  *
- * AutoCompleteTextField depends on the <a class="external" target="_blank" href="http://www.prototypejs.org">Prototype</a>
- * and <a class="external" target="_blank" href="http://script.aculo.us/">Scriptaculous/</a>
- * JavaScript libraries to handle the auto-complete functionality. See
- * <a class="external" target="_blank" href="http://wiki.github.com/madrobby/scriptaculous/ajax-autocompleter">Ajax.Autocompleter</a>
- * for more details.
+ * As of CLK-66, AutoCompleteTextField uses a self-contained Vanilla ES6+
+ * script (<code>click/autocomplete.js</code>) built on the native Fetch API,
+ * requiring no third-party JavaScript libraries.
  * <p/>
  * The AutoCompleteTextField control makes use of the following resources
- * (which Click automatically deploys to the application directory, <code>/click</code>):
+ * (which Click automatically deploys to the application directory
+ * <code>/click</code>):
  *
  * <ul>
  * <li><code>click/extras-control.css</code></li>
  * <li><code>click/control.js</code></li>
- * <li><code>click/prototype/prototype.js</code></li>
- * <li><code>click/prototype/effects.js</code></li>
- * <li><code>click/prototype/controls.js</code></li>
+ * <li><code>click/autocomplete.js</code></li>
  * </ul>
- *
  * See also the W3C HTML reference:
  * <a class="external" target="_blank" title="W3C HTML 4.01 Specification"
  *    href="http://www.w3.org/TR/html401/interact/forms.html#h-17.4">INPUT</a>

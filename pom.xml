@@ -322,7 +322,6 @@
                         </jsSourceIncludes>
                         <jsSourceExcludes>
                             <jsSourceExclude>**/*.min.js</jsSourceExclude>
-                            <jsSourceExclude>**/prototype/**</jsSourceExclude>
                         </jsSourceExcludes>                        
                         <nosuffix>false</nosuffix>
                         <skipMerge>true</skipMerge>

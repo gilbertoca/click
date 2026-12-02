@@ -52,22 +52,12 @@ import org.apache.click.util.HtmlStringBuffer;
  * <a name="resources"></a>
  * <h3>CSS and JavaScript resources</h3>
  *
- * ColorPicker depends on the <a class="external" target="_blank" href="http://www.prototypejs.org">Prototype</a>
- * JavaScript library.
+ * As of CLK-66, ColorPicker renders a native HTML5 {@code <input type="color">}
+ * element and requires zero external JavaScript or CSS libraries.
  * <p/>
- * The ColorPicker control makes use of the following resources
- * (which Click automatically deploys to the application directories,
- * <code>/click/colorpicker</code> and <code>/click/prototype</code>):
- *
- * <ul>
- * <li><code>click/colorpicker/colorpicker.css</code></li>
- * <li><code>click/prototype/prototype.js</code></li>
- * <li><code>click/colorpicker/colorpicker.js</code></li>
- * </ul>
- *
- * To import these ColorPicker files simply reference the variables
- * <span class="blue">$headElements</span> and
- * <span class="blue">$jsElements</span> in the page template. For example:
+ * See also the W3C HTML reference:
+ * <a class="external" target="_blank" title="W3C HTML Specification"
+ *    href="https://whatwg.org">INPUT type="color"</a>.
  *
  * <pre class="codeHtml">
  * &lt;html&gt;
