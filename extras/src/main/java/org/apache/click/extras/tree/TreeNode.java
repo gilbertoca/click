@@ -658,6 +658,6 @@ public class TreeNode implements Serializable {
      * @see java.util.Random
      */
     private String generateId() {
-        return Long.toString(Math.abs(RANDOM.nextLong()));
+        return Long.toString(RANDOM.nextLong() & Long.MAX_VALUE);
     }
 }

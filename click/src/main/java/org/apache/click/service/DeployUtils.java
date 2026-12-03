@@ -23,6 +23,7 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.net.MalformedURLException;
 import java.net.URL;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -248,7 +249,7 @@ class DeployUtils<T> {
                                 resources.add(path);
                             }
                         } else {
-                            BufferedReader reader = new BufferedReader(new InputStreamReader(is));
+                            BufferedReader reader = new BufferedReader(new InputStreamReader(is, StandardCharsets.UTF_8));
                             for (String line; (line = reader.readLine()) != null;) {
                                 if (logService.isTraceEnabled()) {
                                     logService.trace("reader entry: " + line);
@@ -270,11 +271,14 @@ class DeployUtils<T> {
                     if ("file".equals(url.getProtocol())) {
                         File file = new File(url.getFile());
                         if (file.isDirectory()) {
-                            children = Arrays.asList(file.list(new FilenameFilter() {
+                            String[] fileNames = file.list(new FilenameFilter() {
                                 public boolean accept(File dir, String name) {
                                     return isRelevantResource(name);
                                 }
-                            }));
+                            });
+                            if (fileNames != null) {
+                                children = Arrays.asList(fileNames);
+                            }
                         }
                     } else {
                         // No idea where the exception came from so log it

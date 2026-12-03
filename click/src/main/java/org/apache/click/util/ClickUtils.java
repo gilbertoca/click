@@ -530,8 +530,7 @@ public class ClickUtils {
                 try {
                     bos = new ByteArrayOutputStream();
                     gos = new GZIPOutputStream(bos);
-                    gos.write(buffer.toString().getBytes());
-
+                    gos.write(buffer.toString().getBytes(StandardCharsets.UTF_8));
                 } finally {
                     ClickUtils.close(gos);
                     ClickUtils.close(bos);
@@ -544,10 +543,11 @@ public class ClickUtils {
                 IOUtils.write(byteArray, os);
 
             } else {
-                response.setContentLength(buffer.length());
+                    byte[] htmlBytes = buffer.toString().getBytes(StandardCharsets.UTF_8);
+                    response.setContentLength(htmlBytes.length);
 
-                os = response.getOutputStream();
-                os.write(buffer.toString().getBytes());
+                    os = response.getOutputStream();
+                    os.write(htmlBytes);
             }
 
         } catch (IOException ex) {
@@ -1798,7 +1798,7 @@ public class ClickUtils {
         try {
             byte[] byteData = base64.encode(bos.toByteArray());
 
-            return new String(byteData);
+            return new String(byteData, StandardCharsets.UTF_8);
 
         } catch (Throwable t) {
             String message =
@@ -1822,7 +1822,7 @@ public class ClickUtils {
         byte[] byteData = null;
 
         try {
-            byteData = base64.decode(string.getBytes());
+            byteData = base64.decode(string.getBytes(StandardCharsets.UTF_8));
 
         } catch (Throwable t) {
             String message =
@@ -1900,7 +1900,7 @@ public class ClickUtils {
             char offset2 = (encoding != null && encoding.length() > 2)
                 ? encoding.charAt(2) : ENCODE_CHAR_OFFSET2;
 
-            byte[] bytes = (username + DELIMITER + password).getBytes();
+            byte[] bytes = (username + DELIMITER + password).getBytes(StandardCharsets.UTF_8);
             int b;
 
             for (int n = 0; n < bytes.length; n++) {
@@ -1972,7 +1972,7 @@ public class ClickUtils {
             bytes[n] = (byte) (b ^ (xorMask + n));
         }
 
-        cookieVal = new String(bytes);
+        cookieVal = new String(bytes, StandardCharsets.UTF_8);
         int pos = cookieVal.indexOf(DELIMITER);
 
         String username = (pos < 0) ? "" : cookieVal.substring(0, pos);

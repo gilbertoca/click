@@ -88,6 +88,9 @@ public class MVELPropertyService implements PropertyService {
      * @param value the property value to set
      */
     public void setValue(Object target, String name, Object value) {
+        if (target == null) {
+            throw new IllegalArgumentException("Null target parameter");
+        }        
         // 1. Avoid heavy string concatenation by using a combined object or cache
         String expression = target.getClass().getSimpleName() + "." + name + " = value";
 
@@ -98,12 +101,12 @@ public class MVELPropertyService implements PropertyService {
         Serializable compiledExpression = cache.computeIfAbsent(expression, key
                 -> MVEL.compileExpression(key)
         );
-        // CLK-56 / CLK-66
+        // CLK-56 / CLK-66 / CLK-68
         // --- Patched Type Coercion Block ---
         Object convertedValue = value;
         if (value instanceof String && ((String) value).trim().isEmpty()) {
             convertedValue = null;
-        } else if (value != null && target != null && !(target instanceof Map)) {
+        } else if (value != null && !(target instanceof Map)) {
             try {
                 // Look up the property type cleanly using standard JavaBeans property descriptors
                 java.beans.PropertyDescriptor pd = new java.beans.PropertyDescriptor(name, target.getClass());

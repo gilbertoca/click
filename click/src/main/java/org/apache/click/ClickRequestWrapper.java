@@ -156,23 +156,12 @@ class ClickRequestWrapper extends HttpServletRequestWrapper {
     @Override
     public String getParameter(String name) {
         if (isMultipartRequest) {
-            Object value = getMultipartParameterMap().get(name);
-
-            if (value instanceof String) {
-                return (String) value;
+            String[] array = getMultipartParameterMap().get(name);
+            if (array != null && array.length >= 1) {
+                return array[0];
+            } else {
+                return null;
             }
-
-            if (value instanceof String[]) {
-                String[] array = (String[]) value;
-                if (array.length >= 1) {
-                    return array[0];
-                } else {
-                    return null;
-                }
-            }
-
-            return (value == null ? null : value.toString());
-
         } else {
             return request.getParameter(name);
         }
@@ -198,16 +187,7 @@ class ClickRequestWrapper extends HttpServletRequestWrapper {
     @Override
     public String[] getParameterValues(String name) {
         if (isMultipartRequest) {
-            Object values = getMultipartParameterMap().get(name);
-            if (values instanceof String) {
-                return new String[] { values.toString() };
-            }
-            if (values instanceof String[]) {
-                return (String[]) values;
-            } else {
-                return null;
-            }
-
+            return getMultipartParameterMap().get(name);
         } else {
             return request.getParameterValues(name);
         }

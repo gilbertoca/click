@@ -27,6 +27,7 @@ import java.io.InputStreamReader;
 import java.io.LineNumberReader;
 import java.io.PrintWriter;
 import java.io.StringWriter;
+import java.nio.charset.StandardCharsets;
 import java.util.Enumeration;
 import java.util.Locale;
 import java.util.Map;
@@ -126,7 +127,7 @@ public class ErrorReport {
             InputStream is =
                 servletContext.getResourceAsStream(sourceName);
 
-            sourceReader = new LineNumberReader(new InputStreamReader(is));
+            sourceReader = new LineNumberReader(new InputStreamReader(is, StandardCharsets.UTF_8));
             isParseError = true;
 
         } else {
@@ -478,7 +479,7 @@ public class ErrorReport {
         // Look for source file on classpath
         InputStream is = pageClass.getResourceAsStream(filename);
         if (is != null) {
-            return new LineNumberReader(new InputStreamReader(is));
+            return new LineNumberReader(new InputStreamReader(is, StandardCharsets.UTF_8));
         }
 
         // Else search for source file under WEB-INF
@@ -499,7 +500,7 @@ public class ErrorReport {
                         if (sourceFile.isFile() && sourceFile.canRead()) {
 
                             FileInputStream fis = new FileInputStream(sourceFile);
-                            return new LineNumberReader(new InputStreamReader(fis));
+                            return new LineNumberReader(new InputStreamReader(fis, StandardCharsets.UTF_8));
                         }
                     }
                 }
