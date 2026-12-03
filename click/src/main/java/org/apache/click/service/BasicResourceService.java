@@ -287,7 +287,7 @@ public class BasicResourceService implements ResourceService {
 
         InputStream inputStream = classLoader.getResourceAsStream(resourcePath);
         if (inputStream == null) {
-            inputStream = getClass().getResourceAsStream(resourcePath);
+            inputStream = BasicResourceService.class.getResourceAsStream("/" + resourcePath);
         }
 
         try {

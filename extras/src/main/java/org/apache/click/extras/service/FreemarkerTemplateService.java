@@ -213,19 +213,29 @@ public class FreemarkerTemplateService implements TemplateService {
         }
 
         // Attempt to load click error page and not found templates from the
-        // web click directory
+        // web click directory, falling back to built-in templates when absent
         try {
-            configuration.getTemplate(ERROR_PAGE_PATH);
-            deployedErrorTemplate = true;
+            if (servletContext.getResource(ERROR_PAGE_PATH) != null) {
+                configuration.getTemplate(ERROR_PAGE_PATH);
+                deployedErrorTemplate = true;
+            } else if (logService.isDebugEnabled()) {
+                logService.debug(
+                    "custom '" + ERROR_PAGE_PATH + "' not found; using built-in fallback 'META-INF/resources" + ERROR_PAGE_PATH + "'");
+            }
         } catch (IOException ioe) {
-            /* ignore */
+            deployedErrorTemplate = false;
         }
 
         try {
-            configuration.getTemplate(NOT_FOUND_PAGE_PATH);
-            deployedNotFoundTemplate = true;
+            if (servletContext.getResource(NOT_FOUND_PAGE_PATH) != null) {
+                configuration.getTemplate(NOT_FOUND_PAGE_PATH);
+                deployedNotFoundTemplate = true;
+            } else if (logService.isDebugEnabled()) {
+                logService.debug(
+                    "custom '" + NOT_FOUND_PAGE_PATH + "' not found; using built-in fallback 'META-INF/resources" + NOT_FOUND_PAGE_PATH + "'");
+            }
         } catch (IOException ioe) {
-            /* ignore */
+            deployedNotFoundTemplate = false;
         }
     }
 
@@ -252,7 +262,7 @@ public class FreemarkerTemplateService implements TemplateService {
         if (!deployedErrorTemplate && templatePath.equals(ERROR_PAGE_PATH)) {
             templatePath = "META-INF/resources" + ERROR_PAGE_PATH;
         }
-        if (!deployedErrorTemplate && templatePath.equals(NOT_FOUND_PAGE_PATH)) {
+        if (!deployedNotFoundTemplate && templatePath.equals(NOT_FOUND_PAGE_PATH)) {
             templatePath = "META-INF/resources" + NOT_FOUND_PAGE_PATH;
         }
 
