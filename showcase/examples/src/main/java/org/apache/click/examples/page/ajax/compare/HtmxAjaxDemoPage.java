@@ -7,7 +7,7 @@
  * "License"); you may not use this file except in compliance
  * with the License.  You may obtain a copy of the License at
  *
- *   http://www.apache.org/licenses/LICENSE-2.0
+ *   http://apache.org
  *
  * Unless required by applicable law or agreed to in writing,
  * software distributed under the License is distributed on an
@@ -18,40 +18,54 @@
  */
 package org.apache.click.examples.page.ajax.compare;
 
-import org.apache.click.Control;
+import java.util.List;
 import org.apache.click.ActionResult;
+import org.apache.click.Control;
 import org.apache.click.ajax.DefaultAjaxBehavior;
 import org.apache.click.control.ActionLink;
+import org.apache.click.element.Element;
+import org.apache.click.element.JsImport;
 import org.apache.click.examples.page.BorderPage;
 
 /**
- * An Ajax example using Prototype library.
+ * An Ajax example using htmx (HTML over the wire) with Click's AjaxBehavior.
  */
-public class PrototypeAjaxDemoPage extends BorderPage {
+public class HtmxAjaxDemoPage extends BorderPage {
 
     private static final long serialVersionUID = 1L;
 
-    private ActionLink link = new ActionLink("link", "Make Ajax Request");
+    private final ActionLink link = new ActionLink("link", "Make htmx Request");
 
-    public PrototypeAjaxDemoPage() {
+    public HtmxAjaxDemoPage() {
         link.setId("link-id");
+
+        // Configure htmx attributes declaratively on the Click ActionLink
+        link.setAttribute("hx-get", link.getHref());
+        link.setAttribute("hx-target", "#result");
+        link.setAttribute("hx-swap", "innerHTML");
+        link.setAttribute("hx-headers", "{\"X-Requested-With\": \"XMLHttpRequest\"}");
+        link.setAttribute("hx-vals", "{\"" + link.getId() + "\": \"1\"}");
 
         addControl(link);
 
-        // Add an Ajax behavior to the link. The behavior will be invoked when the
-        // link is clicked. See the basic-ajax-demo.htm template for the client-side
-        // Ajax code
         link.addBehavior(new DefaultAjaxBehavior() {
 
             @Override
             public ActionResult onAction(Control source) {
-                // Formatted date instance that will be added to the
                 String now = format.currentDate("MMM, yyyy dd HH:mm:ss");
-
-                String msg = "Hello from Prototype at: " + now;
-                // Return an action result containing the message
+                String msg = "Hello from htmx at: <strong>" + now + "</strong>";
                 return new ActionResult(msg, ActionResult.HTML);
             }
         });
     }
+
+    @Override
+    public List<Element> getHeadElements() {
+        if (headElements == null) {
+            headElements = super.getHeadElements();
+            headElements.add(new JsImport("/assets/js/htmx-2.0.11.min.js"));
+        }
+        return headElements;
+    }
+
 }

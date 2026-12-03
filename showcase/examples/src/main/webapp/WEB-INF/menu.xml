@@ -149,7 +149,7 @@
     <menu separator="true"/>
     <menu label="JavaScript Ajax Demo" path="ajax/compare/javascript-ajax-demo.htm"/>
     <menu label="jQuery Ajax Demo" path="ajax/compare/jquery-ajax-demo.htm"/>
-    <menu label="Prototype Ajax Demo" path="ajax/compare/prototype-ajax-demo.htm"/>
+    <menu label="htmx Ajax Demo" path="ajax/compare/htmx-ajax-demo.htm"/>
     <menu separator="true"/>
     <menu label="Table Ajax Demo" path="ajax/table/table-ajax.htm"/>
     <menu label="Search Table Ajax Demo" path="ajax/table/search-table-ajax.htm"/>
