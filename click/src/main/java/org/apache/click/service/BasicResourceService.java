@@ -106,6 +106,17 @@ public class BasicResourceService implements ResourceService {
             resourceData = loadResourceData(resourcePath);
 
             if (resourceData == null) {
+                if (logService.isDebugEnabled()) {
+                    HtmlStringBuffer buffer = new HtmlStringBuffer(200);
+                    buffer.append("resource not found: ");
+                    buffer.append(resourcePath);
+                    buffer.append(" (checked ServletContext '");
+                    buffer.append(resourcePath);
+                    buffer.append("' and classpath 'META-INF/resources");
+                    buffer.append(resourcePath);
+                    buffer.append("')");
+                    logService.debug(buffer);
+                }
                 response.sendError(HttpServletResponse.SC_NOT_FOUND);
                 return;
             }

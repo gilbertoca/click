@@ -118,6 +118,20 @@ public class BasicResourceServiceTest extends TestCase {
             assertFalse("Cache must remain empty during debug/trace modes", cache.containsKey("/click/control.css"));
         }
     }
+    
+    public void testMissingResource_returns404() throws Exception {
+        MockRequest request = new MockRequest();
+        MockResponse response = new MockResponse();
+
+        request.setMethod("GET");
+        request.setServletContext(servletContext);
+        request.setServletPath("/click/non-existent-resource.js");
+
+        resourceService.renderResource(request, response);
+
+        assertTrue("Response should be an error", response.isError());
+        assertEquals(javax.servlet.http.HttpServletResponse.SC_NOT_FOUND, response.getCode());
+    }    
 
     private File makeTmpDir() throws IOException {
         File tmpdir = File.createTempFile("click", "");

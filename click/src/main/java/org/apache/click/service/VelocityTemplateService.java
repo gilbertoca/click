@@ -252,17 +252,29 @@ public class VelocityTemplateService implements TemplateService {
         // Use logback.xml or slf4j config to control Velocity's output now.
         
         // Attempt to load click error page and not found templates from the
-        // web click directory
+        // web click directory, falling back to built-in templates when absent
         try {
-            velocityEngine.getTemplate(ERROR_PAGE_PATH);
-            deployedErrorTemplate = true;
+            if (servletContext.getResource(ERROR_PAGE_PATH) != null) {
+                velocityEngine.getTemplate(ERROR_PAGE_PATH);
+                deployedErrorTemplate = true;
+            } else if (configService.getLogService().isDebugEnabled()) {
+                configService.getLogService().debug(
+                    "custom '" + ERROR_PAGE_PATH + "' not found; using built-in fallback 'META-INF/resources" + ERROR_PAGE_PATH + "'");
+            }
         } catch (ResourceNotFoundException rnfe) {
+            deployedErrorTemplate = false;
         }
 
         try {
-            velocityEngine.getTemplate(NOT_FOUND_PAGE_PATH);
-            deployedNotFoundTemplate = true;
+            if (servletContext.getResource(NOT_FOUND_PAGE_PATH) != null) {
+                velocityEngine.getTemplate(NOT_FOUND_PAGE_PATH);
+                deployedNotFoundTemplate = true;
+            } else if (configService.getLogService().isDebugEnabled()) {
+                configService.getLogService().debug(
+                    "custom '" + NOT_FOUND_PAGE_PATH + "' not found; using built-in fallback 'META-INF/resources" + NOT_FOUND_PAGE_PATH + "'");
+            }
         } catch (ResourceNotFoundException rnfe) {
+            deployedNotFoundTemplate = false;
         }
     }
 
@@ -294,7 +306,7 @@ public class VelocityTemplateService implements TemplateService {
         if (!deployedErrorTemplate && templatePath.equals(ERROR_PAGE_PATH)) {
             templatePath = "META-INF/resources" + ERROR_PAGE_PATH;
         }
-        if (!deployedErrorTemplate && templatePath.equals(NOT_FOUND_PAGE_PATH)) {
+        if (!deployedNotFoundTemplate && templatePath.equals(NOT_FOUND_PAGE_PATH)) {
             templatePath = "META-INF/resources" + NOT_FOUND_PAGE_PATH;
         }
 

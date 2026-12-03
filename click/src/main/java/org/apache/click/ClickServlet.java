@@ -1072,9 +1072,14 @@ public class ClickServlet extends HttpServlet {
         Class<? extends Page> pageClass = configService.getPageClass(path);
 
         if (pageClass == null) {
+            if (logger.isDebugEnabled()) {
+                logger.debug("   no Page class mapped for path: " + path
+                    + " -> forwarding to " + ConfigService.NOT_FOUND_PATH);
+            }
             pageClass = configService.getNotFoundPageClass();
             path = ConfigService.NOT_FOUND_PATH;
         }
+
         // Set thread local app page listeners
         List<PageInterceptor> interceptors = configService.getPageInterceptors();
         setThreadLocalInterceptors(interceptors);
