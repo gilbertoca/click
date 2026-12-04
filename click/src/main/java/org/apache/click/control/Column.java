@@ -298,6 +298,9 @@ public class Column implements Serializable {
     /** The runtime user text search criteria value bound to this column. */
     protected String filterValue = "";
 
+    /** The columns field to process and render bound to this column. */
+    protected Field filterField;
+
     // ----------------------------------------------------------- Constructors
 
     /**
@@ -872,12 +875,16 @@ public class Column implements Serializable {
     }
 
     /**
+     * CLK-70
      * Set the property name.
      *
      * @param name the property name to set
      */
     public void setName(String name) {
         this.name = name;
+        if (this.filterField != null && this.filterBy == null && name != null) {
+            this.filterBy = name;
+        }
     }
 
     /**
@@ -1175,18 +1182,18 @@ public class Column implements Serializable {
     }
 
     /**
-     * CLK-59
+     * CLK-59 / CLK-70
      * Set the database property or object graph expression path to filter this column by.
      * <p/>
-     * Setting this property to a non-null value automatically enables an input text box
-     * filter row under this column header inside the parent Table.
+     * Setting this property to a non-null value enables a filter control under this column
+     * header inside the parent {@link Table}. By default a plain text input is rendered;
+     * call {@link #setFilterField(Field)} to render a custom control such as a {@link Select}.
      * <p/>
      * <b>Example Usage:</b>
      * <pre class="prettyprint">
-     *    Column nameCol = new Column("name", "Customer Name");
-     *    nameCol.setFilterBy("customer.person.name"); // Maps to backend query engine criteria
-     *    table.addColumn(nameCol);
-     * </pre>
+     * Column nameCol = new Column("name", "Customer Name");
+     * nameCol.setFilterBy("customer.person.name"); // Maps to backend query engine criteria
+     * table.addColumn(nameCol); </pre>
      *
      * @param filterBy the backend entity object property path used to filter data rows
      */
@@ -1219,6 +1226,50 @@ public class Column implements Serializable {
      */
     public boolean isFilterable() {
         return this.filterBy != null;
+    }
+    
+    /**
+     * CLK-70
+     * Return the optional {@link Field} control rendered in this column's
+     * header filter row instead of the default text input.
+     *
+     * @return the custom filter Field control, or null if default text input is used
+     */
+    public Field getFilterField() {
+        return filterField;
+    }
+
+    /**
+     * CLK-70
+     * Set a custom {@link Field} control (such as {@link Select}, {@link Checkbox},
+     * or {@link TextField}) to render in this column's header filter row instead of
+     * the default plain text input.
+     * <p/>
+     * For {@link Select} and {@link Checkbox} controls, changing the selection
+     * automatically triggers the table's AJAX filter request ({@code onchange}).
+     * For text-based fields, pressing {@code Enter} triggers the filter request.
+     * <p/>
+     * If {@link #setFilterBy(String)} has not been called yet and this column has a
+     * name defined, {@code filterBy} automatically defaults to {@link #getName()}.
+     * <p/>
+     * <b>Example Usage with Select:</b>
+     * <pre class="prettyprint">
+     * Select statusSelect = new Select();
+     * statusSelect.add(new Option("", "All"));
+     * statusSelect.add(new Option("ACTIVE", "Active"));
+     * statusSelect.add(new Option("INACTIVE", "Inactive"));
+     *
+     * Column statusCol = new Column("status", "Status");
+     * statusCol.setFilterField(statusSelect); // filterBy defaults to "status"
+     * table.addColumn(statusCol); </pre>
+     *
+     * @param filterField the Field control to render as the column header filter
+     */
+    public void setFilterField(Field filterField) {
+        this.filterField = filterField;
+        if (filterField != null && this.filterBy == null && this.name != null) {
+            this.filterBy = this.name;
+        }
     }
     
     // --------------------------------------------------------- Public Methods

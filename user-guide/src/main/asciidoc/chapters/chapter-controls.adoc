@@ -1039,3 +1039,48 @@ server response.
 Our JavaScript snippet is executed by the browser as soon as the DOM is
 ready, in other words _after_ our nameField has been rendered. Focus
 will be set on the _nameField_.
+
+[[table-column-filtering]]
+=== Table Column Filtering
+
+The link:{click-api-dir}/org/apache/click/control/Table.html[Table] control
+supports built-in AJAX column header filtering when nested inside a
+link:{click-api-dir}/org/apache/click/control/Form.html[Form].
+
+To enable filtering on a column, call
+link:{click-api-dir}/org/apache/click/control/Column.html#setFilterBy(java.lang.String)[Column.setFilterBy(String)]
+(for a default text input submitted on `+Enter+`) or
+link:{click-api-dir}/org/apache/click/control/Column.html#setFilterField(org.apache.click.control.Field)[Column.setFilterField(Field)]
+(for a custom control such as a
+link:{click-api-dir}/org/apache/click/control/Select.html[Select] submitted
+on `+change+`). Active filter values are retrieved via
+link:{click-api-dir}/org/apache/click/control/Table.html#getFilters()[Table.getFilters()].
+
+[source,java]
+----
+public class CustomerListPage extends BorderPage {
+
+    private Form form = new Form("form");
+    private Table table = new Table("table");
+
+    public CustomerListPage() {
+        Column nameCol = new Column("name", "Name");
+        nameCol.setFilterBy("customer.name"); // Default text filter (Enter)
+        table.addColumn(nameCol);
+
+        Select statusSelect = new Select();
+        statusSelect.add(new Option("", "All"));
+        statusSelect.add(new Option("ACTIVE", "Active"));
+        statusSelect.add(new Option("INACTIVE", "Inactive"));
+
+        Column statusCol = new Column("status", "Status");
+        statusCol.setFilterField(statusSelect); // Dropdown filter (onchange), filterBy defaults to "status"
+        table.addColumn(statusCol);
+
+        table.setDataProvider(() -> customerService.findCustomers(table.getFilters()));
+
+        form.add(table);
+        addControl(form);
+    }
+}
+----

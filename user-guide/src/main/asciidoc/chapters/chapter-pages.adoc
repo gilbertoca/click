@@ -242,8 +242,8 @@ Customer ID: 7203
 
 Auto binding supports the conversion of request string parameters into
 the Java classes: Integer, Double, Boolean, Byte, Character, Short,
-Long, Float, BigInteger, BigDecimal, String and the various Date
-classes.
+Long, Float, BigInteger, BigDecimal, String, `java.util.Date`, and
+`java.time` (`LocalDate`, `LocalDateTime`, `LocalTime`).
 
 By default type conversion is performed by the
 link:{click-api-dir}/org/apache/click/util/RequestTypeConverter.html[RequestTypeConverter]

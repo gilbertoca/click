@@ -190,6 +190,35 @@ import org.apache.commons.lang3.math.NumberUtils;
  * <p>
  * To enable/disable sorting use {@link #setSortable(boolean)}.
  *
+  * <h3><a name="filtering"></a>Column Filtering</h3>
+ * Table supports built-in AJAX column header filtering when nested inside a {@link Form}.
+ * <p>
+ * To enable filtering on a column, call {@link Column#setFilterBy(String)} (for a
+ * default text input submitted on {@code Enter}) or {@link Column#setFilterField(Field)}
+ * (for a custom control such as a {@link Select} submitted on {@code change}).
+ * Active filter values are retrieved via {@link #getFilters()}.
+ * <p>
+ * Example usage:
+ * <pre class="prettyprint">
+ * Form form = new Form("form");
+ * Table table = new Table("table");
+ *
+ * Column nameCol = new Column("name", "Name");
+ * nameCol.setFilterBy("customer.name");
+ * table.addColumn(nameCol);
+ *
+ * Select statusSelect = new Select();
+ * statusSelect.add(new Option("", "All"));
+ * statusSelect.add(new Option("ACTIVE", "Active"));
+ * statusSelect.add(new Option("INACTIVE", "Inactive"));
+ *
+ * Column statusCol = new Column("status", "Status");
+ * statusCol.setFilterField(statusSelect);
+ * table.addColumn(statusCol);
+ *
+ * form.add(table);
+ * addControl(form); </pre>
+ * 
  * <h3><a name="custom-parameters"></a>Custom Parameters - preserve state when paging and sorting</h3>
  *
  * Its often necessary to add extra parameters on the Table links in order to
@@ -992,7 +1021,13 @@ public class Table extends AbstractControl implements Stateful {
             // CLK-60: Add filterLink resources if initialized
             if (filterLink != null) {
                 headElements.addAll(getFilterLink().getHeadElements());
-            }            
+            }
+            // CLK-70: Add head elements from any custom column filterField
+            for (Column column : getColumnList()) {
+                if (column.isFilterable() && column.getFilterField() != null) {
+                    headElements.addAll(column.getFilterField().getHeadElements());
+                }
+            }
         }
 
         String tableId = getId();
@@ -1480,7 +1515,8 @@ public class Table extends AbstractControl implements Stateful {
      *    });
      * </pre>
      * <b>Note:</b> Column filtering only works when the Table is nested inside a
-     * {@link Form}. See {@link #setupFilterAjaxBehavior()} for details.
+     * {@link Form}. Columns may use either {@link Column#setFilterBy(String)} (default
+     * text input) or {@link Column#setFilterField(Field)} (custom field such as {@link Select}).
      * 
      * @return a Map containing matching filter assignments where key is the filter expression 
      *         and value is the typed string criteria
@@ -2066,16 +2102,32 @@ public class Table extends AbstractControl implements Stateful {
                 buffer.append("<td>");
                 if (column.isFilterable()) {
                     String paramName = getName() + "_filter_" + column.getName();
-                    
+
                     // CLK-60: Use the new dedicated getFilterLink() naming property!
-                    String filterLinkName = getFilterLink().getName(); 
-                    
-                    buffer.append("<input type=\"text\" name=\"")
-                          .append(paramName).append("\" ")
-                          .append("value=\"").appendEscaped(column.getFilterValue()).append("\" ")
-                          // CLK-60 Calls your new control.js AJAX hook on Enter press
-                          .append("onkeydown=\"if(event.keyCode==13){ event.preventDefault(); Click.filterTableAjax(this, '")
-                          .append(getId()).append("', '").appendEscaped(filterLinkName).append("'); }\" />");
+                    String filterLinkName = getFilterLink().getName();
+                    String ajaxCall = "Click.filterTableAjax(this, '" + getId() + "', '" + ClickUtils.escapeHtml(filterLinkName) + "');";
+                    // CLK-70
+                    Field filterField = column.getFilterField();
+                    if (filterField != null) {
+                        filterField.setName(paramName);
+                        if (filterField.getParent() == null) {
+                            filterField.setParent(this);
+                        }
+                        filterField.setValue(column.getFilterValue());
+                        if (filterField instanceof Select || filterField instanceof Checkbox) {
+                            filterField.setAttribute("onchange", ajaxCall);
+                        } else {
+                            filterField.setAttribute("onkeydown", "if(event.keyCode==13){ event.preventDefault(); " + ajaxCall + " }");
+                        }
+                        filterField.render(buffer);
+                    } else {
+                        buffer.append("<input type=\"text\" name=\"")
+                              .append(paramName).append("\" ")
+                              .append("value=\"").appendEscaped(column.getFilterValue()).append("\" ")
+                              // CLK-60 Calls your new control.js AJAX hook on Enter press
+                              .append("onkeydown=\"if(event.keyCode==13){ event.preventDefault(); Click.filterTableAjax(this, '")
+                              .append(getId()).append("', '").appendEscaped(filterLinkName).append("'); }\" />");
+                    }
                 }
                 buffer.append("</td>\n");
             }

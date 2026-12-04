@@ -26,10 +26,9 @@ Ajax request, process the server response and handle errors. This is
 easier than it sounds though as there is a wide range of free JavaScript
 libraries and plugins available to help develop rich HTML front-ends.
 Since Click is a stateless framework and Page URLs are bookmarkable, it
-is easy to integrate Click with existing JavaScript technologies such
-as: http://www.jquery.com[jQuery],
-http://www.prototypejs.org/[Prototype] and
-http://mootools.net/[MooTools] to name a few.
+is easy to integrate Click with standard browser `fetch()`,
+https://htmx.org[htmx], or JavaScript libraries such as
+https://jquery.com[jQuery].
 
 It is also possible to write custom
 link:{click-api-dir}/org/apache/click/ajax/AjaxBehavior.html[AjaxBehaviors]
