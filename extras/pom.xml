@@ -30,7 +30,7 @@
         The core lightweight controls extensions (free from heavy third-party dependencies).
     </description>
     <properties>
-        <freemarker.version>2.3.16</freemarker.version>
+        <freemarker.version>2.3.35</freemarker.version>
     </properties>
     <dependencies>
         <dependency>

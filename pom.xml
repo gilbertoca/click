@@ -101,10 +101,10 @@
         <!-- Project Versions -->
         <commons-collections.version>3.2.2</commons-collections.version>
         <commons-fileupload.version>2.0.0-M5</commons-fileupload.version>
-        <commons-lang3.version>3.17.0</commons-lang3.version> 
-        <commons-text.version>1.10.0</commons-text.version>
-        <commons-codec.version>1.17.1</commons-codec.version>
-        <commons-io.version>2.21.0</commons-io.version>
+        <commons-lang3.version>3.22.0</commons-lang3.version>
+        <commons-text.version>1.15.0</commons-text.version>
+        <commons-codec.version>1.23.0</commons-codec.version>
+        <commons-io.version>2.22.0</commons-io.version>
         <jacoco.version>0.8.12</jacoco.version>
         <junit.version>4.13.2</junit.version>
         <skipTests>false</skipTests>
@@ -114,9 +114,9 @@
         <slf4j.version>1.7.25</slf4j.version>
         <logback.version>1.2.3</logback.version>
         <hamcrest.version>2.0.0.0</hamcrest.version>
-        <velocity.version>2.4.1</velocity.version>
-        <ognl.version>3.4.2</ognl.version>
-        <mvel2.version>2.5.2.Final</mvel2.version>
+        <velocity.version>2.5</velocity.version>
+        <ognl.version>3.4.18</ognl.version>
+        <mvel2.version>2.6.0.Final</mvel2.version>
     </properties>
 
     <dependencyManagement>
