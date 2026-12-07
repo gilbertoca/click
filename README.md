@@ -1,25 +1,154 @@
 # Apache Click (Modernized)
 
-This repository is a modernized fork of the original **Apache Click** framework, transitioned from its legacy Apache Ant build system to a clean, multi-module **Apache Maven** project targeting **Java 17**.
+This repository is a modernized fork of the original **Apache Click** framework, transitioned from its legacy Apache Ant build system to a clean, multi-module **Apache Maven** project targeting **Java 17+**.
+
+## ⚡ Why Apache Click Today?
+
+Modern web development often forces a painful choice: assemble a heavy SPA toolchain (Node.js, npm, React/Vue, REST boilerplate) or wire up dozens of manual endpoints for basic server-rendered interactivity.
+
+**Click gives you the productivity of Django + HTMX or Rails + Hotwire—in pure, type-safe Java.**
+
+* **Zero Node.js or build steps:** Drop the JAR in, write Java `Page` and `Control` classes, and deploy.
+* **Modern browser standards:** Legacy Prototype, Scriptaculous, and jQuery dependencies are gone—replaced with Vanilla ES6+, native HTML5 controls, and `java.time`.
+* **Stateful AJAX components out of the box:** Sorting, pagination, and rich column filters work seamlessly without hand-coding query-string plumbing.
+* **First-class `htmx` synergy:** Pair declarative `hx-*` attributes directly with Click's `AjaxBehavior` for HTML-over-the-wire updates.
+
+---
+
+### 🧩 Showcase 1: Built-in AJAX Column Filtering (`TableFilterPage`)
+
+Get a paginated, sortable table with both free-text filters and an instant `Select` dropdown filter (`Column.setFilterField`)—with **zero custom JavaScript** and a **one-line HTML template**:
+
+```java
+@Component
+public class TableFilterPage extends BorderPage {
+
+    private final Form form = new Form("form");
+    private final Table table = new Table("table");
+    private final Select investmentsSelect = new Select();
+
+    @Resource(name = "customerService")
+    private CustomerService customerService;
+
+    public TableFilterPage() {
+        form.setNoLayout(true);
+
+        table.setClass(Table.CLASS_ITS);
+        table.setPageSize(10);
+        table.setShowBanner(true);
+        table.setSortable(true);
+
+        table.addColumn(new Column("id"));
+
+        // 1. Default text filter (submits via AJAX on Enter)
+        Column nameCol = new Column("name");
+        nameCol.setFilterBy("name");
+        table.addColumn(nameCol);
+
+        // 2. Custom Select filterField (submits via AJAX immediately on change)
+        Column investmentsCol = new Column("investments");
+        investmentsCol.setFilterField(investmentsSelect);
+        table.addColumn(investmentsCol);
+
+        table.setDataProvider(() -> {
+            Map<String, String> filters = table.getFilters();
+            String nameFilter = filters.getOrDefault("name", "").toLowerCase();
+            String invFilter = filters.getOrDefault("investments", "");
+
+            return customerService.getCustomers().stream()
+                .filter(c -> nameFilter.isEmpty() || c.getName().toLowerCase().contains(nameFilter))
+                .filter(c -> invFilter.isEmpty() || invFilter.equals(c.getInvestments()))
+                .collect(Collectors.toList());
+        });
+
+        form.add(table);
+        addControl(form);
+    }
+
+    @Override
+    public void onInit() {
+        super.onInit();
+        investmentsSelect.add(new Option("", "All"));
+        customerService.getInvestmentCategories()
+            .forEach(cat -> investmentsSelect.add(new Option(cat)));
+    }
+}
+```
+
+**Template (`table-filter.htm`) — literally one tag:**
+```html
+$form
+```
+
+---
+
+### 🔄 Showcase 2: Declarative `htmx` + `AjaxBehavior` (`HtmxAjaxDemoPage`)
+
+Attach `hx-*` attributes directly to any Click control and return HTML fragments straight from `AjaxBehavior`:
+
+```java
+public class HtmxAjaxDemoPage extends BorderPage {
+
+    private final ActionLink link = new ActionLink("link", "Make htmx Request");
+
+    public HtmxAjaxDemoPage() {
+        link.setId("link-id");
+
+        // Configure htmx attributes declaratively on the Click ActionLink
+        link.setAttribute("hx-get", link.getHref());
+        link.setAttribute("hx-target", "#result");
+        link.setAttribute("hx-swap", "innerHTML");
+        link.setAttribute("hx-headers", "{\"X-Requested-With\": \"XMLHttpRequest\"}");
+        link.setAttribute("hx-vals", "{\"" + link.getId() + "\": \"1\"}");
+
+        addControl(link);
+
+        link.addBehavior(new DefaultAjaxBehavior() {
+            @Override
+            public ActionResult onAction(Control source) {
+                String now = format.currentDate("MMM, yyyy dd HH:mm:ss");
+                return new ActionResult("Hello from htmx at: <strong>" + now + "</strong>", ActionResult.HTML);
+            }
+        });
+    }
+
+    @Override
+    public List<Element> getHeadElements() {
+        if (headElements == null) {
+            headElements = super.getHeadElements();
+            headElements.add(new JsImport("/assets/js/htmx-2.0.11.min.js"));
+        }
+        return headElements;
+    }
+}
+```
+
+**Template (`htmx-ajax-demo.htm`):**
+```html
+$link
+<div id="result"></div>
+```
+
+---
 
 ## 🚀 Evolution & Modernization
-This fork represents a significant update to the project infrastructure:
-*   **Java 17+ Support:** Updated source and target compatibility to JDK 17, resolving legacy `doclint` Javadoc errors and modernizing the bytecode.
-*   **Maven Migration:** Replaced the monolithic `build.xml` with a standard Maven Reactor build.
-*   **API Cleanup:** Migrated deprecated Jdk API calls.
-*   **Unified Architecture:** Integrated the `mock` source and its corresponding tests directly into the `click` runtime module, eliminating circular dependencies.
+This fork represents a significant update to the project infrastructure and runtime:
+* **Java 17+ & `java.time` Support:** Updated source and target compatibility to JDK 17, modernized bytecode, and added native `LocalDate` / `LocalDateTime` support across `DateField` and property binding.
+* **Zero Legacy JS Dependencies:** Removed Prototype, Scriptaculous, jQuery, and jQuery UI—rewriting controls in Vanilla ES6+ and HTML5.
+* **Maven Migration:** Replaced the monolithic `build.xml` with a standard multi-module Maven Reactor build.
+* **Unified Architecture:** Integrated the `mock` source and its corresponding tests directly into the `click` runtime module, eliminating circular dependencies.
 
-## 📦 Project Structure
+## 📁 Project Structure
 The project is organized into the following Maven modules:
-*   **`click`** (`click` directory): The core application framework runtime.
-*   **`click-extras`** (`extras` directory): The core lightweight controls extensions (free from heavy third-party dependencies).
-*   **`click-extras-cayenne`** (`extras-cayenne` directory): Apache Cayenne ORM integration layer.
-*   **`click-extras-hibernate`** (`extras-hibernate` directory): Hibernate ORM integration layer.
-*   **`click-extras-spring`** (`extras-spring` directory): Spring Framework integration layer.
-*   **`click-user-guide`** (`user-guide` directory): Framework documentation written in Asciidoc.
-*   **`showcase/examples`**: (`showcase` directory):The showcase web application demonstrating all components in action.
+* **`click`** (`click` directory): The core application framework runtime.
+* **`click-extras`** (`extras` directory): The core lightweight controls extensions (free from heavy third-party dependencies).
+* **`click-extras-cayenne`** (`extras-cayenne` directory): Apache Cayenne ORM integration layer.
+* **`click-extras-hibernate`** (`extras-hibernate` directory): Hibernate ORM integration layer.
+* **`click-extras-spring`** (`extras-spring` directory): Spring Framework integration layer.
+* **`click-user-guide`** (`user-guide` directory): Framework documentation written in AsciiDoc.
+* **`showcase/examples`** (`showcase` directory): The showcase web application demonstrating all components in action.
 
-## 🛠 Building the Project
+## 🛠️ Building the Project
 Ensure you have **JDK 17** and **Maven 3.8+** installed.
 
 ```bash
@@ -29,12 +158,12 @@ mvn clean install
 # Run the Click Examples application
 cd showcase/examples
 mvn clean package jetty:run
-
 ```
-## 📦 Testing Strategy
-In this modernized version, the Mock utilities and their tests are fully integrated into the click runtime module. You no longer need to build a separate test module.
 
-## 📦 How to Run Tests 
+## 🧪 Testing Strategy
+In this modernized version, the Mock utilities and their tests are fully integrated into the `click` runtime module. You no longer need to build a separate test module.
+
+### How to Run Tests
 Maven automatically executes all unit tests (including the integrated Mock tests) during the standard build lifecycle:
 
 ```bash
@@ -44,8 +173,9 @@ mvn test -pl click
 # Run a specific Mock test
 mvn test -Dtest=MockContainerTest -pl click
 ```
-## 📦 Using Mock Utilities in External Projects
-The Mock utilities (e.g., MockContainer, MockRequest) are packaged as a classifier. To use them in your own application's test suite:
+
+### Using Mock Utilities in External Projects
+The Mock utilities (e.g., `MockContainer`, `MockRequest`) are packaged as a classifier. To use them in your own application's test suite:
 
 ```xml
 <dependency>
@@ -57,7 +187,7 @@ The Mock utilities (e.g., MockContainer, MockRequest) are packaged as a classifi
 </dependency>
 ```
 
-## Adding Components to Your Project
+## 📦 Adding Components to Your Project
 
 Now that framework dependencies are decoupled (CLK-47), add only the modules you actually need to your application's `pom.xml`:
 
@@ -78,6 +208,7 @@ Now that framework dependencies are decoupled (CLK-47), add only the modules you
     <version>${click.version}</version>
 </dependency>
 ```
+
 ### Hibernate Integration
 ```xml
 <dependency>
@@ -98,16 +229,16 @@ Now that framework dependencies are decoupled (CLK-47), add only the modules you
 
 ---
 
-## Documentation
+## 📖 Documentation
 
-The user guide is generated automatically during the build process using Asciidoctor. 
+The user guide is generated automatically during the build process using Asciidoctor.
 To generate the HTML and PDF documentation explicitly:
 
 ```bash
 mvn generate-resources -pl user-guide
 ```
 
-## Release Workflow (100% Local Deployment)
+## 🏷️ Release Workflow (100% Local Deployment)
 We use the `maven-release-plugin` configured with `<localCheckout>true</localCheckout>` to manage version transitions and tagging **locally before pushing to GitHub**.
 
 ### 1. Prepare the Release
@@ -115,7 +246,7 @@ This updates the `pom.xml` versions, runs validation checks, and creates the loc
 ```bash
 mvn release:prepare -DallowTimestampedSnapshots=true
 ```
-*Accept the default version suggestions (e.g. tag `click-2.7.0`, and next development `2.7.1-SNAPSHOT`).*
+*Accept the default version suggestions (e.g., tag `click-2.9.0`, and next development `2.9.1-SNAPSHOT`).*
 
 ### 2. Perform the Release Build
 This checks out the newly created tag internally and bundles all production artifacts into the central `target/checkout/` folder:
@@ -132,7 +263,7 @@ git push origin --tags
 
 ---
 
-## Troubleshooting & Resetting
+## 🔧 Troubleshooting & Resetting
 If the release process fails halfway through or needs to be rolled back locally, run the following commands to return to a clean `SNAPSHOT` state:
 
 ```bash
