@@ -44,8 +44,8 @@ jobs:
         cp click/target/click-$PROJECT_VERSION.jar dist-assets/
         cp click/target/click-$PROJECT_VERSION-mock.jar dist-assets/
         cp click/target/click-$PROJECT_VERSION-javadoc.jar dist-assets/
-        cp extras/target/click-extras-$PROJECT_VERSION.jar dist-assets/
-        cp extras/target/click-extras-$PROJECT_VERSION-javadoc.jar dist-assets/
+        cp extras/target/click-extras-*-$PROJECT_VERSION.jar dist-assets/
+        cp extras/target/click-extras-*-$PROJECT_VERSION-javadoc.jar dist-assets/
         
         # 3. Copia os artefatos do Guia do Usuário
         cp user-guide/target/generated-docs/index.html dist-assets/apache-click-user-guide-$PROJECT_VERSION.html
