@@ -44,8 +44,10 @@ jobs:
         cp click/target/click-$PROJECT_VERSION.jar dist-assets/
         cp click/target/click-$PROJECT_VERSION-mock.jar dist-assets/
         cp click/target/click-$PROJECT_VERSION-javadoc.jar dist-assets/
-        cp extras/target/click-extras-*-$PROJECT_VERSION.jar dist-assets/
-        cp extras/target/click-extras-*-$PROJECT_VERSION-javadoc.jar dist-assets/
+        for mod in extras extras-cayenne extras-hibernate extras-spring extras-htmx; do
+          cp "$mod/target/click-$mod-$PROJECT_VERSION.jar" dist-assets/
+          cp "$mod/target/click-$mod-$PROJECT_VERSION-javadoc.jar" dist-assets/
+        done
         
         # 3. Copia os artefatos do Guia do Usuário
         cp user-guide/target/generated-docs/index.html dist-assets/apache-click-user-guide-$PROJECT_VERSION.html
