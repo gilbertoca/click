@@ -1,0 +1,41 @@
+<!--
+   Licensed to the Apache Software Foundation (ASF) under one
+   or more contributor license agreements.  See the NOTICE file
+   distributed with this work for additional information
+   regarding copyright ownership.  The ASF licenses this file
+   to you under the Apache License, Version 2.0 (the
+   "License"); you may not use this file except in compliance
+   with the License.  You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+   Unless required by applicable law or agreed to in writing,
+   software distributed under the License is distributed on an
+   "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+   KIND, either express or implied.  See the License for the
+   specific language governing permissions and limitations
+   under the License.
+-->
+
+<p>
+    Demonstrates the <b>click-extras-htmx</b> module (<code>HtmxBehavior</code> + <code>HtmxUtils</code>).
+    A single server response updates four independent regions on the page via
+    <b>Out-of-Band (OOB)</b> swaps and fires a client event via <code>HX-Trigger</code>—with zero custom JavaScript.
+</p>
+
+<div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
+    <h3 style="margin: 0;">Pending Tasks</h3>
+    <span id="task-count" style="background: #2b6cb0; color: #fff; padding: 2px 10px; border-radius: 12px; font-weight: bold;">
+        $taskCount
+    </span>
+</div>
+
+<div id="flash-msg" style="margin: 10px 0;"></div>
+
+$taskForm
+
+<div id="task-list" style="margin-top: 15px;">
+    $tasksHtml
+</div>
+
+<p style="margin-top: 15px;">$clearLink</p>
