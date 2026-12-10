@@ -88,6 +88,7 @@
         <module>extras-cayenne</module>
         <module>extras-hibernate</module>
         <module>extras-spring</module>
+        <module>extras-htmx</module>
         <module>user-guide</module>
     </modules>
     <properties>
