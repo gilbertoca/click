@@ -82,51 +82,55 @@ $form
 
 ---
 
-### 🔄 Showcase 2: Declarative `htmx` + `AjaxBehavior` (`HtmxAjaxDemoPage`)
+### 🔄 Showcase 2: Declarative `htmx` + Out-of-Band Multi-Swaps (`HtmxTasksPage`)
 
-Attach `hx-*` attributes directly to any Click control and return HTML fragments straight from `AjaxBehavior`:
+Using the optional **`click-extras-htmx`** module (`HtmxBehavior` + `HtmxUtils`), a single AJAX response updates multiple independent page regions simultaneously (`#task-list`, `#taskForm`, `#task-count`, `#flash-msg`) and triggers client-side events via `HX-Trigger`—with **zero custom JavaScript**:
 
 ```java
-public class HtmxAjaxDemoPage extends BorderPage {
+public class HtmxTasksPage extends BorderPage {
 
-    private final ActionLink link = new ActionLink("link", "Make htmx Request");
+    private final Form taskForm = new Form("taskForm");
+    private final TextField titleField = new TextField("title", "New Task", true);
 
-    public HtmxAjaxDemoPage() {
-        link.setId("link-id");
+    public HtmxTasksPage() {
+        taskForm.setNoLayout(true); // Semantic <form> without legacy wrapper tables
+        taskForm.add(titleField);
+        taskForm.add(new Submit("add", "Add Task"));
 
-        // Configure htmx attributes declaratively on the Click ActionLink
-        link.setAttribute("hx-get", link.getHref());
-        link.setAttribute("hx-target", "#result");
-        link.setAttribute("hx-swap", "innerHTML");
-        link.setAttribute("hx-headers", "{\"X-Requested-With\": \"XMLHttpRequest\"}");
-        link.setAttribute("hx-vals", "{\"" + link.getId() + "\": \"1\"}");
-
-        addControl(link);
-
-        link.addBehavior(new DefaultAjaxBehavior() {
+        // Auto-imports htmx.min.js and wires hx-post, hx-vals, and AJAX headers
+        taskForm.addBehavior(new HtmxBehavior("#task-list", "innerHTML") {
             @Override
             public ActionResult onAction(Control source) {
-                String now = format.currentDate("MMM, yyyy dd HH:mm:ss");
-                return new ActionResult("Hello from htmx at: <strong>" + now + "</strong>", ActionResult.HTML);
+                taskForm.onProcess();
+                List<String> tasks = getTasks();
+
+                String oobToast = "";
+                if (taskForm.isValid()) {
+                    tasks.add(titleField.getValue().trim());
+                    titleField.setValue("");
+                    HtmxUtils.trigger(getContext(), "taskAdded");
+                    oobToast = HtmxUtils.oobHtml("flash-msg", "<div class=\"infoMsg\">Task added!</div>");
+                }
+
+                // Re-renders the Form (cleared or with validation errors) + counter badge via OOB
+                String oobForm = HtmxUtils.oobControl(taskForm);
+                String oobBadge = HtmxUtils.oobHtml("task-count", String.valueOf(tasks.size()));
+
+                return HtmxUtils.combine(renderTaskList(tasks), oobForm, oobBadge, oobToast);
             }
         });
-    }
 
-    @Override
-    public List<Element> getHeadElements() {
-        if (headElements == null) {
-            headElements = super.getHeadElements();
-            headElements.add(new JsImport("/assets/js/htmx-2.0.11.min.js"));
-        }
-        return headElements;
+        addControl(taskForm);
     }
 }
 ```
 
-**Template (`htmx-ajax-demo.htm`):**
+**Template (`htmx-tasks.htm`):**
 ```html
-$link
-<div id="result"></div>
+<h3>Pending Tasks <span id="task-count">\$taskCount</span></h3>
+<div id="flash-msg"></div>
+$taskForm
+<div id="task-list">$tasksHtml</div>
 ```
 
 ---
@@ -145,6 +149,7 @@ The project is organized into the following Maven modules:
 * **`click-extras-cayenne`** (`extras-cayenne` directory): Apache Cayenne ORM integration layer.
 * **`click-extras-hibernate`** (`extras-hibernate` directory): Hibernate ORM integration layer.
 * **`click-extras-spring`** (`extras-spring` directory): Spring Framework integration layer.
+* **`click-extras-htmx`** (`extras-htmx` directory): Optional first-class `htmx` integration (`HtmxBehavior`, `HtmxUtils`, and auto-deployed `htmx.min.js`).
 * **`click-user-guide`** (`user-guide` directory): Framework documentation written in AsciiDoc.
 * **`showcase/examples`** (`showcase` directory): The showcase web application demonstrating all components in action.
 
@@ -224,6 +229,15 @@ Now that framework dependencies are decoupled (CLK-47), add only the modules you
     <groupId>org.apache.click</groupId>
     <artifactId>click-extras-spring</artifactId>
     <version>${click.version}</version>
+</dependency>
+```
+
+### htmx Integration
+```xml
+<dependency>
+    <groupId>org.apache.click</groupId>
+    <artifactId>click-extras-htmx</artifactId>
+    <version>\${click.version}</version>
 </dependency>
 ```
 

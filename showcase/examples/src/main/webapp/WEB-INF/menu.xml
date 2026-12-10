@@ -151,6 +151,7 @@
     <menu label="JavaScript Ajax Demo" path="ajax/compare/javascript-ajax-demo.htm"/>
     <menu label="jQuery Ajax Demo" path="ajax/compare/jquery-ajax-demo.htm"/>
     <menu label="htmx Ajax Demo" path="ajax/compare/htmx-ajax-demo.htm"/>
+    <menu label="Htmx Multi-Swap (Extras)" path="htmx/htmx-tasks.htm"/>
     <menu separator="true"/>
     <menu label="Table Ajax Demo" path="ajax/table/table-ajax.htm"/>
     <menu label="Search Table Ajax Demo" path="ajax/table/search-table-ajax.htm"/>
