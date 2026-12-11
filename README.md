@@ -1,6 +1,6 @@
 # Apache Click (Modernized)
 
-This repository is a modernized fork of the original **Apache Click** framework, transitioned from its legacy Apache Ant build system to a clean, multi-module **Apache Maven** project targeting **Java 17+**.
+This repository is a modernized fork of the original **Apache Click** framework, transitioned from its legacy Apache Ant build system to a clean, multi-module **Apache Maven** project targeting **Java 17+** and **Jakarta EE 11**.
 
 ## ⚡ Why Apache Click Today?
 
@@ -9,9 +9,10 @@ Modern web development often forces a painful choice: assemble a heavy SPA toolc
 **Click gives you the productivity of Django + HTMX or Rails + Hotwire—in pure, type-safe Java.**
 
 * **Zero Node.js or build steps:** Drop the JAR in, write Java `Page` and `Control` classes, and deploy.
-* **Modern browser standards:** Legacy Prototype, Scriptaculous, and jQuery dependencies are gone—replaced with Vanilla ES6+, native HTML5 controls, and `java.time`.
-* **Stateful AJAX components out of the box:** Sorting, pagination, and rich column filters work seamlessly without hand-coding query-string plumbing.
-* **First-class `htmx` synergy:** Pair declarative `hx-*` attributes directly with Click's `AjaxBehavior` for HTML-over-the-wire updates.
+* **Modern Java & Jakarta EE 11:** Runs on **Java 17+** and **Jakarta Servlet 6.1 (`jakarta.*`)**, with native `java.time` support and classpath resource loading ready for embedded containers (Jetty 12, Tomcat 11, Spring Boot).
+* **Modern browser standards:** Legacy Prototype, Scriptaculous, and jQuery dependencies are gone—replaced with Vanilla ES6+ and semantic HTML5 controls (`Form.setNoLayout(true)`).
+* **Stateful AJAX components out of the box:** Sorting, pagination, and rich column filters (`Column.setFilterField`) work seamlessly without hand-coding query-string plumbing.
+* **First-class `htmx` synergy:** Optional `click-extras-htmx` module (`HtmxBehavior` + `HtmxUtils`) for declarative HTML-over-the-wire and Out-of-Band multi-region swaps.
 
 ---
 
@@ -137,6 +138,7 @@ $taskForm
 
 ## 🚀 Evolution & Modernization
 This fork represents a significant update to the project infrastructure and runtime:
+* **Jakarta EE 11 Migration (`3.0.x`):** Migrated `javax.servlet.*` and `javax.annotation.*` to `jakarta.*` (`jakarta.servlet-api` 6.1.0), upgraded `commons-fileupload2-jakarta-servlet6`, Spring Framework 6.2, Hibernate 6.6, and Jetty 12 (`ee11`).
 * **Java 17+ & `java.time` Support:** Updated source and target compatibility to JDK 17, modernized bytecode, and added native `LocalDate` / `LocalDateTime` support across `DateField` and property binding.
 * **Zero Legacy JS Dependencies:** Removed Prototype, Scriptaculous, jQuery, and jQuery UI—rewriting controls in Vanilla ES6+ and HTML5.
 * **Maven Migration:** Replaced the monolithic `build.xml` with a standard multi-module Maven Reactor build.
