@@ -37,8 +37,9 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.core.context.SecurityContextImpl;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
+import org.springframework.security.web.context.SecurityContextRepository;
 import org.springframework.stereotype.Component;
 
 /**
@@ -48,6 +49,8 @@ import org.springframework.stereotype.Component;
 public class CreateAccountPage extends BorderPage {
 
     private static final long serialVersionUID = 1L;
+    // Add the repository instance
+    private final SecurityContextRepository securityContextRepository = new HttpSessionSecurityContextRepository();
 
     private Form form = new Form("form");
     private TextField fullNameField = new TextField(User.FULLNAME_PROPERTY, "Full Name", true);
@@ -57,14 +60,13 @@ public class CreateAccountPage extends BorderPage {
     private PasswordField passwordAgainField = new PasswordField("passwordAgain", "Password again", true);
     private HiddenField redirectField = new HiddenField("redirect", String.class);
 
-    @Resource(name="authenticationManager")
+    @Resource(name = "authenticationManager")
     private AuthenticationManager authenticationManager;
-
+    
     @Resource(name="userService")
     private UserService userService;
 
     // Constructor ------------------------------------------------------------
-
     public CreateAccountPage() {
         addControl(form);
 
@@ -90,7 +92,6 @@ public class CreateAccountPage extends BorderPage {
     }
 
     // Event Handlers ---------------------------------------------------------
-
     @Override
     public void onInit() {
         super.onInit();
@@ -125,9 +126,18 @@ public class CreateAccountPage extends BorderPage {
 
             Authentication token = new UsernamePasswordAuthenticationToken(username, password1);
             Authentication result = authenticationManager.authenticate(token);
-            SecurityContext securityContext = new SecurityContextImpl();
+
+            // Use createEmptyContext() instead of new SecurityContextImpl()
+            SecurityContext securityContext = SecurityContextHolder.createEmptyContext();
             securityContext.setAuthentication(result);
             SecurityContextHolder.setContext(securityContext);
+
+            // Persist the SecurityContext into the HTTP session before redirecting
+            securityContextRepository.saveContext(
+                    securityContext,
+                    getContext().getRequest(),
+                    getContext().getResponse()
+            );
 
             String path = redirectField.getValue();
             if (StringUtils.isNotBlank(path)) {

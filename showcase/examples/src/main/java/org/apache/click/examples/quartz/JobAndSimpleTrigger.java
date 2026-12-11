@@ -18,14 +18,12 @@
  */
 package org.apache.click.examples.quartz;
 
-import java.util.Iterator;
-
 import org.quartz.JobDetail;
 import org.quartz.JobExecutionContext;
 import org.quartz.Scheduler;
 import org.quartz.SchedulerException;
 import org.quartz.SimpleTrigger;
-import org.quartz.Trigger;
+import org.quartz.Trigger.TriggerState;
 
 /**
  * Provides a Quartz Job and Simple Trigger display class.
@@ -52,30 +50,31 @@ public class JobAndSimpleTrigger {
         return trigger;
     }
 
-    public int getTriggerState(){
+    public TriggerState getTriggerState() {
         try {
-            return scheduler.getTriggerState(trigger.getName(), trigger.getGroup());
-        } catch(Throwable th) {
-            return Trigger.STATE_NONE;
+            return scheduler.getTriggerState(trigger.getKey());
+        } catch (Throwable th) {
+            return TriggerState.NONE;
         }
     }
 
-    public String getTriggerStateAsString(){
-        switch(getTriggerState()){
-        case Trigger.STATE_NONE:
-            return "None";
-        case Trigger.STATE_NORMAL:
-            return "Normal";
-        case Trigger.STATE_PAUSED:
-            return "Paused";
-        case Trigger.STATE_BLOCKED:
-            return "Running";
-        case Trigger.STATE_COMPLETE:
-            return "Complete";
-        case Trigger.STATE_ERROR:
-            return "Error";
+    public String getTriggerStateAsString() {
+        switch (getTriggerState()) {
+            case NONE:
+                return "None";
+            case NORMAL:
+                return "Normal";
+            case PAUSED:
+                return "Paused";
+            case BLOCKED:
+                return "Running";
+            case COMPLETE:
+                return "Complete";
+            case ERROR:
+                return "Error";
+            default:
+                return "Unknown";
         }
-        return "Unknown";
     }
 
     public String getRepeat() {
@@ -112,11 +111,9 @@ public class JobAndSimpleTrigger {
         }
     }
 
-    @SuppressWarnings("unchecked")
     public boolean isExecuting() throws SchedulerException {
-        for (Iterator i = scheduler.getCurrentlyExecutingJobs().iterator(); i.hasNext();) {
-            JobExecutionContext context = (JobExecutionContext) i.next();
-            if (context.getJobDetail().getFullName().equals(jobDetail.getFullName())) {
+        for (JobExecutionContext context : scheduler.getCurrentlyExecutingJobs()) {
+            if (context.getJobDetail().getKey().equals(jobDetail.getKey())) {
                 return true;
             }
         }

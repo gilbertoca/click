@@ -21,6 +21,7 @@ package org.apache.click.examples.control.cayenne;
 import org.apache.click.extras.cayenne.CayenneForm;
 import org.apache.cayenne.DataObject;
 import org.apache.cayenne.access.DataContext;
+import org.apache.click.examples.util.DatabaseInitListener;
 
 /**
  * Provides a CayenneForm which uses a Nested DataContext that is created as a
@@ -92,13 +93,13 @@ public class NestedCayenneForm extends CayenneForm {
         // In 4.2, the ServerRuntime creates new contexts from existing ones
         // If you don't have the runtime, you can use dc.getEntityResolver().getRuntime() 
         // or better, get it from the ServletContext via WebUtil.
-        org.apache.cayenne.configuration.server.ServerRuntime runtime = 
-            (org.apache.cayenne.configuration.server.ServerRuntime) 
-            org.apache.cayenne.configuration.web.WebUtil.getCayenneRuntime(
-                org.apache.click.Context.getThreadLocalContext().getServletContext()
-            );
+        org.apache.cayenne.configuration.server.ServerRuntime runtime =
+            (org.apache.cayenne.configuration.server.ServerRuntime)
+            org.apache.click.Context.getThreadLocalContext().getServletContext()
+                .getAttribute(DatabaseInitListener.CAYENNE_RUNTIME_KEY);
 
         return nestedDataContext = (DataContext) runtime.newContext(dc);
+
     }
 
     /**

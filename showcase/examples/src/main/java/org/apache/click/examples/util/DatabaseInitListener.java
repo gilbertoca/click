@@ -39,10 +39,8 @@ import org.apache.cayenne.access.DataDomain;
 import org.apache.cayenne.access.DataNode;
 import org.apache.cayenne.access.DbGenerator;
 import org.apache.cayenne.configuration.server.ServerRuntime;
-import org.apache.cayenne.configuration.web.WebUtil;
 import org.apache.cayenne.log.JdbcEventLogger;
 import org.apache.cayenne.map.DataMap;
-import org.apache.cayenne.query.SelectQuery;
 import org.apache.click.examples.domain.Course;
 import org.apache.click.examples.domain.Customer;
 import org.apache.click.examples.domain.PostCode;
@@ -51,8 +49,10 @@ import org.apache.click.examples.domain.SystemCode;
 import org.apache.click.examples.domain.User;
 import org.apache.click.examples.quartz.ExampleJob;
 import org.apache.click.examples.quartz.SchedulerService;
+import org.apache.click.extras.cayenne.DataContextFilter;
 import org.apache.click.util.ClickUtils;
 import org.apache.commons.text.WordUtils;
+import org.quartz.JobBuilder;
 import org.quartz.JobDetail;
 import org.quartz.ee.servlet.QuartzInitializerListener;
 import org.quartz.impl.StdSchedulerFactory;
@@ -71,6 +71,8 @@ public class DatabaseInitListener implements ServletContextListener {
     private static final long RELOAD_TIMER_INTERVAL = 1000 * 60 * 5;
 
     private static final SimpleDateFormat FORMAT = new SimpleDateFormat("yyyy-MM-dd");
+    
+    public static final String CAYENNE_RUNTIME_KEY = "cayenne.runtime";
 
     private Timer reloadTimer = new Timer(true);
 
@@ -90,7 +92,7 @@ public class DatabaseInitListener implements ServletContextListener {
                 .build();
 
             // 2. Bind the runtime to the ServletContext so WebUtil/Filters can find it
-            WebUtil.setCayenneRuntime(servletContext, runtime);
+            servletContext.setAttribute(CAYENNE_RUNTIME_KEY, runtime);
 
             // 3. Get the Domain, Map, and Node from the new Runtime
             DataDomain cayenneDomain = runtime.getDataDomain();
@@ -348,11 +350,10 @@ public class DatabaseInitListener implements ServletContextListener {
 
         // Create Submission Synchronize Job
         if (!schedulerService.hasJob(ExampleJob.class.getSimpleName())) {
-            JobDetail jobDetail = new JobDetail();
-
-            jobDetail.setName(ExampleJob.class.getSimpleName());
-            jobDetail.setDescription("Demonstration job write Hello World");
-            jobDetail.setJobClass(ExampleJob.class);
+            JobDetail jobDetail = JobBuilder.newJob(ExampleJob.class)
+                    .withIdentity(ExampleJob.class.getSimpleName())
+                    .withDescription("Demonstration job write Hello World")
+                    .build();            
 
             // 5 minute interval
             final long fiveMinutesInMs = 24 * 60 * 60 * 1000;

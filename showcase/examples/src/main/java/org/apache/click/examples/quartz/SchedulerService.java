@@ -20,34 +20,45 @@ package org.apache.click.examples.quartz;
 
 import java.util.ArrayList;
 import java.util.Date;
-import java.util.Iterator;
 import java.util.List;
+import java.util.Set;
 
 import org.apache.commons.lang3.Validate;
+import org.quartz.DateBuilder;
+import org.quartz.JobBuilder;
 import org.quartz.JobDetail;
 import org.quartz.JobExecutionContext;
+import org.quartz.JobKey;
 import org.quartz.Scheduler;
 import org.quartz.SchedulerException;
+import org.quartz.SimpleScheduleBuilder;
 import org.quartz.SimpleTrigger;
-import org.quartz.TriggerUtils;
+import org.quartz.TriggerBuilder;
+import org.quartz.TriggerKey;
 import org.quartz.impl.StdSchedulerFactory;
+import org.quartz.impl.matchers.GroupMatcher;
 
 /**
  * Provides a service wrapper class around the Quartz scheduler class.
  */
 public class SchedulerService {
 
-    /** The scheduler group name. */
+    /**
+     * The scheduler group name.
+     */
     private static final String GROUP_NAME = "click-examples";
 
-    /** The scheduler trigger group name. */
+    /**
+     * The scheduler trigger group name.
+     */
     private static final String TRIGGER_GROUP_NAME = "click-examples-trigger-group";
 
-    /** The quartz scheduler instance. */
+    /**
+     * The quartz scheduler instance.
+     */
     private final Scheduler scheduler;
 
     // Constructor ------------------------------------------------------------
-
     /**
      * Create a new scheduler service with the given Quartz Scheduler Factory.
      *
@@ -66,7 +77,6 @@ public class SchedulerService {
     }
 
     // Public Methods ---------------------------------------------------------
-
     /**
      * Schedule a new quartz job with the given job details, start and end date,
      * repeat count and repeat interval.
@@ -81,29 +91,44 @@ public class SchedulerService {
         Validate.notNull(jobDetail, "Null jobDetail parameter");
 
         // get a "nice round" time a few seconds in the future....
-        long ts = TriggerUtils.getNextGivenSecondDate(null, 10).getTime();
+        Date roundStart = DateBuilder.nextGivenSecondDate(null, 10);
 
         if (startDate == null || startDate.before(new Date())) {
-            startDate = new Date(ts);
+            startDate = roundStart;
         }
 
-        jobDetail.setGroup(GROUP_NAME);
+        String jobName = jobDetail.getKey().getName();
 
-        SimpleTrigger trigger =
-            new SimpleTrigger(jobDetail.getName(),
-                              TRIGGER_GROUP_NAME,
-                              jobDetail.getName(),
-                              jobDetail.getGroup(),
-                              startDate,
-                              endDate,
-                              repeatCount,
-                              repeatInterval);
+        // Garante que o JobDetail use o GROUP_NAME do serviço
+        JobDetail groupedJobDetail = JobBuilder.newJob(jobDetail.getJobClass())
+                .withIdentity(jobName, GROUP_NAME)
+                .withDescription(jobDetail.getDescription())
+                .usingJobData(jobDetail.getJobDataMap())
+                .build();
+
+        SimpleScheduleBuilder scheduleBuilder = SimpleScheduleBuilder.simpleSchedule()
+                .withIntervalInMilliseconds(repeatInterval);
+
+        if (repeatCount < 0) {
+            scheduleBuilder.repeatForever();
+        } else {
+            scheduleBuilder.withRepeatCount(repeatCount);
+        }
+
+        TriggerBuilder<SimpleTrigger> triggerBuilder = TriggerBuilder.newTrigger()
+                .withIdentity(jobName, TRIGGER_GROUP_NAME)
+                .forJob(groupedJobDetail)
+                .startAt(startDate)
+                .withSchedule(scheduleBuilder);
+
+        if (endDate != null) {
+            triggerBuilder.endAt(endDate);
+        }
 
         try {
-            getScheduler().scheduleJob(jobDetail, trigger);
-
+            getScheduler().scheduleJob(groupedJobDetail, triggerBuilder.build());
         } catch (SchedulerException se) {
-            throw new RuntimeException( "Could not obtain schedule job " + jobDetail);
+            throw new RuntimeException("Could not schedule job " + groupedJobDetail, se);
         }
     }
 
@@ -115,9 +140,8 @@ public class SchedulerService {
     public boolean isPaused() {
         try {
             return getScheduler().isInStandbyMode();
-
         } catch (SchedulerException se) {
-            throw new RuntimeException( "Could not determine if scheduler is in standby mode");
+            throw new RuntimeException("Could not determine if scheduler is in standby mode", se);
         }
     }
 
@@ -127,16 +151,12 @@ public class SchedulerService {
     @SuppressWarnings("unchecked")
     public void pauseAll() {
         try {
-            for (Iterator i = scheduler.getCurrentlyExecutingJobs().iterator(); i.hasNext();) {
-                JobExecutionContext context = (JobExecutionContext) i.next();
-                interruptJob(context.getJobDetail().getName());
+            for (JobExecutionContext context : scheduler.getCurrentlyExecutingJobs()) {
+                interruptJob(context.getJobDetail().getKey().getName());
             }
-
             getScheduler().pauseAll();
-
         } catch (SchedulerException se) {
-            String msg = "Could not pause all jobs";
-            throw new RuntimeException(msg, se);
+            throw new RuntimeException("Could not pause all jobs", se);
         }
     }
 
@@ -146,10 +166,8 @@ public class SchedulerService {
     public void resumeAll() {
         try {
             getScheduler().resumeAll();
-
         } catch (SchedulerException se) {
-            String msg = "Could not resume all jobs";
-            throw new RuntimeException(msg, se);
+            throw new RuntimeException("Could not resume all jobs", se);
         }
     }
 
@@ -160,11 +178,9 @@ public class SchedulerService {
      */
     public void pauseJob(String jobName) {
         try {
-            getScheduler().pauseJob(jobName, GROUP_NAME);
-
+            getScheduler().pauseJob(JobKey.jobKey(jobName, GROUP_NAME));
         } catch (SchedulerException se) {
-            String msg = "Could not pause Quartz Scheduler job: " + jobName;
-            throw new RuntimeException(msg, se);
+            throw new RuntimeException("Could not pause Quartz Scheduler job: " + jobName, se);
         }
     }
 
@@ -175,11 +191,9 @@ public class SchedulerService {
      */
     public void resumeJob(String jobName) {
         try {
-            getScheduler().resumeJob(jobName, GROUP_NAME);
-
+            getScheduler().resumeJob(JobKey.jobKey(jobName, GROUP_NAME));
         } catch (SchedulerException se) {
-            String msg = "Could not resume Quartz Scheduler job: " + jobName;
-            throw new RuntimeException(msg, se);
+            throw new RuntimeException("Could not resume Quartz Scheduler job: " + jobName, se);
         }
     }
 
@@ -190,11 +204,9 @@ public class SchedulerService {
      */
     public void triggerJob(String jobName) {
         try {
-            getScheduler().triggerJob(jobName, GROUP_NAME);
-
+            getScheduler().triggerJob(JobKey.jobKey(jobName, GROUP_NAME));
         } catch (SchedulerException se) {
-            String msg = "Could not resume Quartz Scheduler job: " + jobName;
-            throw new RuntimeException(msg, se);
+            throw new RuntimeException("Could not trigger Quartz Scheduler job: " + jobName, se);
         }
     }
 
@@ -205,11 +217,9 @@ public class SchedulerService {
      */
     public boolean interruptJob(String jobName) {
         try {
-            return getScheduler().interrupt(jobName, GROUP_NAME);
-
+            return getScheduler().interrupt(JobKey.jobKey(jobName, GROUP_NAME));
         } catch (SchedulerException se) {
-            String msg = "Could not obtain Quartz Scheduler JobDetails";
-            throw new RuntimeException(msg, se);
+            throw new RuntimeException("Could not interrupt Quartz Scheduler job: " + jobName, se);
         }
     }
 
@@ -221,34 +231,31 @@ public class SchedulerService {
      */
     public boolean deleteJob(String jobName) {
         try {
-            return getScheduler().deleteJob(jobName, GROUP_NAME);
-
+            return getScheduler().deleteJob(JobKey.jobKey(jobName, GROUP_NAME));
         } catch (SchedulerException se) {
-            String msg = "Could not obtain Quartz Scheduler JobDetails";
-            throw new RuntimeException(msg, se);
+            throw new RuntimeException("Could not delete Quartz Scheduler job: " + jobName, se);
         }
     }
 
     /**
-     * Return the list of scheduled JobDetails for the group name: "click-group".
+     * Return the list of scheduled JobDetails for the group name:
+     * "click-group".
      *
-     * @return the list of scheduled JobDetails for the group name: "click-group"
+     * @return the list of scheduled JobDetails for the group name:
+     * "click-group"
      */
     public List<JobDetail> getJobDetailList() {
         try {
-            List<JobDetail> list = new ArrayList<JobDetail>();
+            List<JobDetail> list = new ArrayList<>();
+            Set<JobKey> jobKeys = getScheduler().getJobKeys(GroupMatcher.jobGroupEquals(GROUP_NAME));
 
-            String[] jobNames = getScheduler().getJobNames(GROUP_NAME);
-
-            for (String jobName : jobNames) {
-                list.add(getScheduler().getJobDetail(jobName, GROUP_NAME));
+            for (JobKey jobKey : jobKeys) {
+                list.add(getScheduler().getJobDetail(jobKey));
             }
 
             return list;
-
         } catch (SchedulerException se) {
-            String msg = "Could not obtain Quartz Scheduler JobDetails";
-            throw new RuntimeException(msg, se);
+            throw new RuntimeException("Could not obtain Quartz Scheduler JobDetails", se);
         }
     }
 
@@ -259,7 +266,7 @@ public class SchedulerService {
      */
     public JobDetail getJobDetail(String jobName) {
         try {
-            return getScheduler().getJobDetail(jobName, GROUP_NAME);
+            return getScheduler().getJobDetail(JobKey.jobKey(jobName, GROUP_NAME));
 
         } catch (SchedulerException se) {
             String msg = "Could not obtain Quartz Scheduler JobDetail";
@@ -275,7 +282,7 @@ public class SchedulerService {
      */
     public boolean hasJob(String jobName) {
         try {
-            return (getScheduler().getJobDetail(jobName, GROUP_NAME) != null);
+            return (getScheduler().getJobDetail(JobKey.jobKey(jobName, GROUP_NAME)) != null);
 
         } catch (SchedulerException se) {
             String msg = "Could not obtain Quartz Scheduler JobDetail";
@@ -290,16 +297,17 @@ public class SchedulerService {
      */
     public List<JobAndSimpleTrigger> getJobAndTriggerList() {
         try {
-            List<JobAndSimpleTrigger> list = new ArrayList<JobAndSimpleTrigger>();
+            List<JobAndSimpleTrigger> list = new ArrayList<>();
 
-            String[] jobNames = getScheduler().getJobNames(GROUP_NAME);
+            Set<JobKey> jobKeys = getScheduler().getJobKeys(GroupMatcher.jobGroupEquals(GROUP_NAME));
 
-            for (int i = 0; i < jobNames.length; i++) {
-                String jobName = jobNames[i];
+            for (JobKey jobKey : jobKeys) {
+                String jobName = jobKey.getName();
 
-                JobDetail jobDetail = getJobDetail(jobName);
+                JobDetail jobDetail = getScheduler().getJobDetail(jobKey);
 
-                SimpleTrigger trigger  = (SimpleTrigger) getScheduler().getTrigger(jobName, TRIGGER_GROUP_NAME);
+                SimpleTrigger trigger = (SimpleTrigger)
+                    getScheduler().getTrigger(TriggerKey.triggerKey(jobName, TRIGGER_GROUP_NAME));
 
                 list.add(new JobAndSimpleTrigger(jobDetail, trigger, getScheduler()));
             }
@@ -325,8 +333,8 @@ public class SchedulerService {
             JobDetail jobDetail = getJobDetail(jobName);
 
             if (jobDetail != null) {
-                SimpleTrigger trigger  = (SimpleTrigger)
-                    getScheduler().getTrigger(jobName, TRIGGER_GROUP_NAME);
+                SimpleTrigger trigger = (SimpleTrigger)
+                    getScheduler().getTrigger(TriggerKey.triggerKey(jobName, TRIGGER_GROUP_NAME));
 
                 return new JobAndSimpleTrigger(jobDetail, trigger, getScheduler());
 
@@ -341,7 +349,6 @@ public class SchedulerService {
     }
 
     // Private Methods --------------------------------------------------------
-
     /**
      * Return the scheduler instance.
      *

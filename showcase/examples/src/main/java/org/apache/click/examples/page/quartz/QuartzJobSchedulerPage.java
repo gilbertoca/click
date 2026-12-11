@@ -38,7 +38,7 @@ import org.apache.click.examples.page.BorderPage;
 import org.apache.click.examples.quartz.JobAndSimpleTrigger;
 import org.apache.click.examples.quartz.SchedulerService;
 import org.apache.click.util.HtmlStringBuffer;
-import org.quartz.Trigger;
+import org.quartz.Trigger.TriggerState;
 import org.quartz.ee.servlet.QuartzInitializerListener;
 import org.quartz.impl.StdSchedulerFactory;
 
@@ -51,11 +51,12 @@ public class QuartzJobSchedulerPage extends BorderPage {
 
     private static final String DATE_FORMAT = "{0,date,hh:mm a d MMM yy }";
 
-    /** The auto bound refresh button. */
+    /**
+     * The auto bound refresh button.
+     */
     private ActionButton refresh = new ActionButton("refresh");
 
     // Private Variables ------------------------------------------------------
-
     private Table table = new Table("table");
     private PageLink editLink = new PageLink("edit", QuartzJobAndTriggerPage.class);
     private ActionLink pauseLink = new ActionLink("pause");
@@ -68,7 +69,6 @@ public class QuartzJobSchedulerPage extends BorderPage {
     private SchedulerService schedulerService;
 
     // Constructor ------------------------------------------------------------
-
     public QuartzJobSchedulerPage() {
         // Add button
         addControl(refresh);
@@ -80,8 +80,7 @@ public class QuartzJobSchedulerPage extends BorderPage {
         table.setStyle("margin-left", "0.25em;");
 
         // Define columns
-
-        Column column = new Column("job.name", "Job Name");
+        Column column = new Column("job.key.name", "Job Name");
         column.setTitleProperty("job.description");
         table.addColumn(column);
 
@@ -90,21 +89,22 @@ public class QuartzJobSchedulerPage extends BorderPage {
         statusColumn.setDecorator(new Decorator() {
             public String render(Object row, Context context) {
                 JobAndSimpleTrigger jobAndTrigger = (JobAndSimpleTrigger) row;
-                switch(jobAndTrigger.getTriggerState()){
-                case Trigger.STATE_NONE:
-                    return "<span style='color:red'>None</span>";
-                case Trigger.STATE_NORMAL:
-                    return "<span style='color:blue'>Normal</span>";
-                case Trigger.STATE_PAUSED:
-                    return "<span style='color:red'>Paused</span>";
-                case Trigger.STATE_BLOCKED:
-                    return "<span style='color:green'>Running</span>";
-                case Trigger.STATE_COMPLETE:
-                    return "<span style='color:black'>Complete</span>";
-                case Trigger.STATE_ERROR:
-                    return "<span style='color:red'>Error</span>";
+                switch (jobAndTrigger.getTriggerState()) {
+                    case NONE:
+                        return "<span style='color:red'>None</span>";
+                    case NORMAL:
+                        return "<span style='color:blue'>Normal</span>";
+                    case PAUSED:
+                        return "<span style='color:red'>Paused</span>";
+                    case BLOCKED:
+                        return "<span style='color:green'>Running</span>";
+                    case COMPLETE:
+                        return "<span style='color:black'>Complete</span>";
+                    case ERROR:
+                        return "<span style='color:red'>Error</span>";
+                    default:
+                        return "Unknown";
                 }
-                return "Unknown";
             }
         });
         table.addColumn(statusColumn);
@@ -124,14 +124,13 @@ public class QuartzJobSchedulerPage extends BorderPage {
         table.addColumn(column);
 
         // Initialized action column links
-
         editLink.setAttribute("class", "actionIcon");
         editLink.setTitle("Edit Job");
         addControl(editLink);
 
         pauseLink.setAttribute("class", "actionIcon");
         pauseLink.setTitle("Pause Job");
-        pauseLink.setActionListener(new ActionListener(){
+        pauseLink.setActionListener(new ActionListener() {
             private static final long serialVersionUID = 1L;
 
             public boolean onAction(Control source) {
@@ -145,7 +144,7 @@ public class QuartzJobSchedulerPage extends BorderPage {
 
         interruptLink.setAttribute("class", "actionIcon");
         interruptLink.setTitle("Interrupt Running Job");
-        interruptLink.setActionListener(new ActionListener(){
+        interruptLink.setActionListener(new ActionListener() {
             private static final long serialVersionUID = 1L;
 
             public boolean onAction(Control source) {
@@ -162,13 +161,13 @@ public class QuartzJobSchedulerPage extends BorderPage {
 
         triggerLink.setAttribute("class", "actionIcon");
         triggerLink.setTitle("Trigger Job");
-        triggerLink.setActionListener(new ActionListener(){
+        triggerLink.setActionListener(new ActionListener() {
             private static final long serialVersionUID = 1L;
 
             public boolean onAction(Control source) {
                 String name = triggerLink.getValue();
                 getSchedulerService().triggerJob(name);
-                setFlashMessage("Triggered job '" + name +  "'");
+                setFlashMessage("Triggered job '" + name + "'");
                 return true;
             }
         });
@@ -176,7 +175,7 @@ public class QuartzJobSchedulerPage extends BorderPage {
 
         resumeLink.setAttribute("class", "actionIcon");
         resumeLink.setTitle("Resume Job");
-        resumeLink.setActionListener(new ActionListener(){
+        resumeLink.setActionListener(new ActionListener() {
             private static final long serialVersionUID = 1L;
 
             public boolean onAction(Control source) {
@@ -192,7 +191,7 @@ public class QuartzJobSchedulerPage extends BorderPage {
         deleteLink.setTitle("Delete Job");
         String confirmMessage = getMessage("deleteConfirm", "Job");
         deleteLink.setAttribute("onclick", "return window.confirm('" + confirmMessage + "')");
-        deleteLink.setActionListener(new ActionListener(){
+        deleteLink.setActionListener(new ActionListener() {
             private static final long serialVersionUID = 1L;
 
             public boolean onAction(Control source) {
@@ -214,36 +213,37 @@ public class QuartzJobSchedulerPage extends BorderPage {
         actionColumn.setDecorator(new Decorator() {
             public String render(Object object, Context context) {
                 JobAndSimpleTrigger jobAndTrigger = (JobAndSimpleTrigger) object;
+                String jobName = jobAndTrigger.getJob().getKey().getName();
 
                 HtmlStringBuffer buffer = new HtmlStringBuffer();
 
-                editLink.setParameter("job.name", jobAndTrigger.getJob().getName());
+                editLink.setParameter("job.name", jobName);
                 editLink.render(buffer);
 
                 buffer.append(" | ");
-                deleteLink.setValue(jobAndTrigger.getJob().getName());
+                deleteLink.setValue(jobName);
                 deleteLink.render(buffer);
 
                 if (!getSchedulerService().isPaused()) {
 
-                    if (jobAndTrigger.getTriggerState() == Trigger.STATE_PAUSED) {
+                    if (jobAndTrigger.getTriggerState() == TriggerState.PAUSED) {
                         buffer.append(" | ");
-                        resumeLink.setValue(jobAndTrigger.getJob().getName());
+                        resumeLink.setValue(jobName);
                         resumeLink.render(buffer);
 
                     } else {
                         buffer.append(" | ");
-                        pauseLink.setValue(jobAndTrigger.getJob().getName());
+                        pauseLink.setValue(jobName);
                         pauseLink.render(buffer);
                     }
 
                     buffer.append(" | ");
-                    triggerLink.setValue(jobAndTrigger.getJob().getName());
+                    triggerLink.setValue(jobName);
                     triggerLink.render(buffer);
 
-                    if (jobAndTrigger.getTriggerState() == Trigger.STATE_BLOCKED) {
+                    if (jobAndTrigger.getTriggerState() == TriggerState.BLOCKED) {
                         buffer.append(" | ");
-                        interruptLink.setValue(jobAndTrigger.getJob().getName());
+                        interruptLink.setValue(jobName);
                         interruptLink.render(buffer);
                     }
                 }
@@ -254,10 +254,8 @@ public class QuartzJobSchedulerPage extends BorderPage {
         });
         actionColumn.setSortable(false);
         table.addColumn(actionColumn);
-
         // Add Control Buttons.
-
-        newJob.setActionListener(new ActionListener(){
+        newJob.setActionListener(new ActionListener() {
             private static final long serialVersionUID = 1L;
 
             public boolean onAction(Control source) {
@@ -267,7 +265,6 @@ public class QuartzJobSchedulerPage extends BorderPage {
         });
         addControl(newJob);
     }
-
     // Event Handlers ---------------------------------------------------------
 
     @Override
@@ -282,43 +279,26 @@ public class QuartzJobSchedulerPage extends BorderPage {
     @Override
     public void onRender() {
         super.onRender();
-
         if (getSchedulerService() != null) {
-            List<JobAndSimpleTrigger> rowList = getSchedulerService().getJobAndTriggerList();
-            Collections.sort(rowList, new Ordering("job.name", SortOrder.ASCENDING));
+            List rowList = getSchedulerService().getJobAndTriggerList();
+            Collections.sort(rowList, new Ordering("job.key.name", SortOrder.ASCENDING));
             table.setRowList(rowList);
         }
     }
-
     // Protected Methods ------------------------------------------------------
 
-    /**
-     * Set a flash attribute message with the given message string.
-     *
-     * @param message the flash attribute message to display
-     */
     protected void setFlashMessage(String message) {
         getContext().setFlashAttribute("flash", message);
     }
 
-    /**
-     * Return the scheduler service.
-     *
-     * @return the scheduler service
-     */
     protected SchedulerService getSchedulerService() {
         if (schedulerService == null) {
             ServletContext servletContext = getContext().getServletContext();
-
-            StdSchedulerFactory schedulerFactory = (StdSchedulerFactory)
-                servletContext.getAttribute(QuartzInitializerListener.QUARTZ_FACTORY_KEY);
-
+            StdSchedulerFactory schedulerFactory = (StdSchedulerFactory) servletContext.getAttribute(QuartzInitializerListener.QUARTZ_FACTORY_KEY);
             if (schedulerFactory != null) {
                 schedulerService = new SchedulerService(schedulerFactory);
             }
         }
-
         return schedulerService;
     }
-
 }

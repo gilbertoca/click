@@ -32,6 +32,8 @@ import org.apache.click.examples.page.BorderPage;
 import org.apache.click.examples.quartz.JobAndSimpleTrigger;
 import org.apache.click.examples.quartz.SchedulerService;
 import org.apache.click.extras.control.DateField;
+import org.quartz.Job;
+import org.quartz.JobBuilder;
 import org.quartz.JobDetail;
 import org.quartz.ee.servlet.QuartzInitializerListener;
 import org.quartz.impl.StdSchedulerFactory;
@@ -55,7 +57,6 @@ public class QuartzJobAndTriggerPage extends BorderPage {
     private SchedulerService schedulerService;
 
     // Constructor ------------------------------------------------------------
-
     public QuartzJobAndTriggerPage() {
 
         // Form
@@ -105,7 +106,7 @@ public class QuartzJobAndTriggerPage extends BorderPage {
         fieldSet.add(repeatIntervalField);
 
         Submit saveSubmit = new Submit("Save");
-        saveSubmit.setActionListener(new ActionListener(){
+        saveSubmit.setActionListener(new ActionListener() {
             private static final long serialVersionUID = 1L;
 
             public boolean onAction(Control source) {
@@ -115,7 +116,7 @@ public class QuartzJobAndTriggerPage extends BorderPage {
         form.add(saveSubmit);
 
         Submit cancelSubmit = new Submit("Cancel");
-        cancelSubmit.setActionListener(new ActionListener(){
+        cancelSubmit.setActionListener(new ActionListener() {
             private static final long serialVersionUID = 1L;
 
             public boolean onAction(Control source) {
@@ -127,7 +128,6 @@ public class QuartzJobAndTriggerPage extends BorderPage {
     }
 
     // Event Handlers ---------------------------------------------------------
-
     @Override
     public void onInit() {
         super.onInit();
@@ -140,7 +140,8 @@ public class QuartzJobAndTriggerPage extends BorderPage {
                 if (jat != null) {
                     nameField.setReadonly(true);
                     nameField.setAttribute("class", "readonly");
-                    form.copyFrom(jat.getJob());
+                    nameField.setValue(jat.getJob().getKey().getName());
+                    descriptionField.setValue(jat.getJob().getDescription());
                     classnameField.setValue(jat.getJob().getJobClass().getName());
                     startDateField.setDate(jat.getTrigger().getStartTime());
                     endDateField.setDate(jat.getTrigger().getEndTime());
@@ -160,9 +161,9 @@ public class QuartzJobAndTriggerPage extends BorderPage {
         if (form.isValid()) {
             String name = nameField.getValue();
 
-            Class jobClass = null;
+            Class<? extends Job> jobClass = null;
             try {
-                jobClass = Class.forName(classnameField.getValue());
+                jobClass = (Class<? extends Job>) Class.forName(classnameField.getValue());
             } catch (Exception e) {
                 classnameField.setError("Could not find class for classname");
                 return true;
@@ -172,9 +173,10 @@ public class QuartzJobAndTriggerPage extends BorderPage {
                 getSchedulerService().deleteJob(name);
             }
 
-            JobDetail jobDetail = new JobDetail();
-            form.copyTo(jobDetail);
-            jobDetail.setJobClass(jobClass);
+            JobDetail jobDetail = JobBuilder.newJob(jobClass)
+                    .withIdentity(name)
+                    .withDescription(descriptionField.getValue())
+                    .build();
 
             long intervalMs = Long.parseLong(repeatIntervalField.getValue());
 
@@ -184,7 +186,7 @@ public class QuartzJobAndTriggerPage extends BorderPage {
                     Integer.parseInt(repeatCountField.getValue()),
                     intervalMs);
 
-            setFlashMessage("Saved job '" + jobDetail.getName() + "'");
+            setFlashMessage("Saved job '" + jobDetail.getKey().getName() + "'");
 
             setRedirect(QuartzJobSchedulerPage.class);
             return false;
@@ -193,27 +195,15 @@ public class QuartzJobAndTriggerPage extends BorderPage {
     }
 
     // Protected Methods ------------------------------------------------------
-
-    /**
-     * Set a flash attribute message with the given message string.
-     *
-     * @param message the flash attribute message to display
-     */
     protected void setFlashMessage(String message) {
         getContext().setFlashAttribute("flash", message);
     }
 
-    /**
-     * Return the scheduler service.
-     *
-     * @return the scheduler service
-     */
     protected SchedulerService getSchedulerService() {
         if (schedulerService == null) {
             ServletContext servletContext = getContext().getServletContext();
 
-            StdSchedulerFactory schedulerFactory = (StdSchedulerFactory)
-                servletContext.getAttribute(QuartzInitializerListener.QUARTZ_FACTORY_KEY);
+            StdSchedulerFactory schedulerFactory = (StdSchedulerFactory) servletContext.getAttribute(QuartzInitializerListener.QUARTZ_FACTORY_KEY);
 
             if (schedulerFactory != null) {
                 schedulerService = new SchedulerService(schedulerFactory);

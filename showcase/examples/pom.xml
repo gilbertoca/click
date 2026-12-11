@@ -39,23 +39,25 @@
         <maven.resources.skipEmptyConfigs>true</maven.resources.skipEmptyConfigs>
         <maven.compiler.release>17</maven.compiler.release>
         
-        <quartz.version>1.8.6</quartz.version>
+        <quartz.version>2.5.2</quartz.version>
         <poi.version>3.17</poi.version>
-        <spring.version>5.3.39</spring.version> <!-- Latest stable 5.3.x -->
-        <spring.security.version>5.8.14</spring.security.version> <!-- Compatible with Spring 5.3 -->
+        <spring.version>6.2.1</spring.version> <!-- Latest stable 5.3.x -->
+        <spring.security.version>6.4.2</spring.security.version> <!-- Compatible with Spring 5.3 -->
         <cayenne.version>4.2.3</cayenne.version>
         <maven.deploy.skip>true</maven.deploy.skip>
         <maven.javadoc.version>3.6.3</maven.javadoc.version>
-        <servlet-api.version>4.0.1</servlet-api.version>
+        <servlet-api.version>6.1.0</servlet-api.version>
+        <jakarta.annotation.version>3.0.0</jakarta.annotation.version>
+        <jetty.version>12.1.16</jetty.version>
         <click-extras.version>3.0.0-SNAPSHOT</click-extras.version>
     </properties>    
     <dependencies>
         <dependency>
-            <groupId>javax.servlet</groupId>
-            <artifactId>javax.servlet-api</artifactId>
+            <groupId>jakarta.servlet</groupId>
+            <artifactId>jakarta.servlet-api</artifactId>
             <version>${servlet-api.version}</version>
             <scope>provided</scope>
-        </dependency>        
+        </dependency>
         <dependency>
             <groupId>org.apache.click</groupId>
             <artifactId>click-extras</artifactId>
@@ -102,11 +104,10 @@
             </exclusions>
         </dependency>
         <dependency>
-            <groupId>javax.annotation</groupId>
-            <artifactId>javax.annotation-api</artifactId>
-            <version>1.2</version>
-            <type>jar</type>
-        </dependency>  
+            <groupId>jakarta.annotation</groupId>
+            <artifactId>jakarta.annotation-api</artifactId>
+            <version>${jakarta.annotation.version}</version>
+        </dependency>
         <dependency>
             <groupId>org.hsqldb</groupId>
             <artifactId>hsqldb</artifactId>
@@ -245,12 +246,14 @@
                 </executions>
             </plugin>
             <plugin>
-                <groupId>org.eclipse.jetty</groupId>
-                <artifactId>jetty-maven-plugin</artifactId>
-                <version>9.4.56.v20240826</version>
+                <groupId>org.eclipse.jetty.ee11</groupId>
+                <artifactId>jetty-ee11-maven-plugin</artifactId>
+                <version>${jetty.version}</version>
                 <configuration>
-                    <scanIntervalSeconds>60</scanIntervalSeconds>
-                    <webAppSourceDirectory>src/main/webapp</webAppSourceDirectory>
+                    <scan>60</scan>
+                    <webApp>
+                        <contextPath>/</contextPath>
+                    </webApp>
                 </configuration>
             </plugin>
         </plugins>
