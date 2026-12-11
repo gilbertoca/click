@@ -374,10 +374,31 @@ public class SpringClickServlet extends ClickServlet {
     // Public Methods ----------------------------------------------------------
 
     /**
+     * Create a default SpringClickServlet instance.
+     */
+    public SpringClickServlet() {
+    }
+
+    /**
+     * Create a SpringClickServlet initialized with the given Spring
+     * {@link ApplicationContext} (useful for programmatic servlet registration
+     * in Spring Boot).
+     *
+     * @param applicationContext the Spring application context
+     */
+    public SpringClickServlet(ApplicationContext applicationContext) {
+        this.applicationContext = applicationContext;
+    }
+
+    // Public Methods ----------------------------------------------------------
+
+    /**
      * Initialize the SpringClickServlet and the Spring application context
-     * bean factory. An Spring <code>ClassPathXmlApplicationContext</code> bean
-     * factory is used and initialize with the servlet <code>init-param</code>
-     * named <code>"spring-path"</code>.
+     * bean factory. If an {@link ApplicationContext} was not provided via the
+     * constructor, it is resolved from the {@link ServletContext} using
+     * {@link WebApplicationContextUtils} or loaded from a Spring
+     * {@link ClassPathXmlApplicationContext} configured by the servlet
+     * <code>init-param</code> named <code>"spring-path"</code>.
      *
      * @see ClickServlet#init()
      *
@@ -387,9 +408,11 @@ public class SpringClickServlet extends ClickServlet {
     public void init() throws ServletException {
         super.init();
 
-        ServletContext servletContext = getServletContext();
-        applicationContext =
-            WebApplicationContextUtils.getWebApplicationContext(servletContext);
+        if (applicationContext == null) {
+            ServletContext servletContext = getServletContext();
+            applicationContext =
+                WebApplicationContextUtils.getWebApplicationContext(servletContext);
+        }
 
         if (applicationContext == null) {
             String springPath = getInitParameter(SPRING_PATH);
