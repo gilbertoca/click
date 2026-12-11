@@ -22,10 +22,10 @@ import java.io.IOException;
 import java.io.OutputStream;
 import java.util.zip.GZIPOutputStream;
 
-import javax.servlet.ServletOutputStream;
-import javax.servlet.WriteListener;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
+import jakarta.servlet.ServletOutputStream;
+import jakarta.servlet.WriteListener;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 
 /**
  * Provides an implementation of <code>ServletOutputStream</code> that works with
@@ -137,7 +137,7 @@ public class CompressionResponseStream extends ServletOutputStream {
         if (!closed) {
 
             // Don't close if this is a server side include
-            if (request.getAttribute("javax.servlet.include.request_uri") != null) {
+            if (request.getAttribute("jakarta.servlet.include.request_uri") != null) {
                 flush();
 
             } else {

@@ -30,14 +30,14 @@ import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 
-import javax.servlet.RequestDispatcher;
-import javax.servlet.ServletContext;
-import javax.servlet.ServletException;
-import javax.servlet.UnavailableException;
-import javax.servlet.http.HttpServlet;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
-import javax.servlet.http.HttpSession;
+import jakarta.servlet.RequestDispatcher;
+import jakarta.servlet.ServletContext;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.UnavailableException;
+import jakarta.servlet.http.HttpServlet;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
 
 import org.apache.click.service.ConfigService;
 import org.apache.click.service.ConfigService.AutoBinding;
@@ -162,7 +162,7 @@ public class ClickServlet extends HttpServlet {
     /**
      * Initialize the Click servlet and the Velocity runtime.
      *
-     * @see javax.servlet.GenericServlet#init()
+     * @see jakarta.servlet.GenericServlet#init()
      *
      * @throws ServletException if the application configuration service could
      * not be initialized
@@ -195,7 +195,7 @@ public class ClickServlet extends HttpServlet {
             e.printStackTrace();
 
             String msg = "error while initializing Click servlet; throwing "
-                         + "javax.servlet.UnavailableException";
+                         + "jakarta.servlet.UnavailableException";
 
             log(msg, e);
 
@@ -204,7 +204,7 @@ public class ClickServlet extends HttpServlet {
     }
 
     /**
-     * @see javax.servlet.GenericServlet#destroy()
+     * @see jakarta.servlet.GenericServlet#destroy()
      */
     @Override
     public void destroy() {
@@ -224,7 +224,7 @@ public class ClickServlet extends HttpServlet {
             e.printStackTrace();
 
             String msg = "error while destroying Click servlet, throwing "
-                         + "javax.servlet.UnavailableException";
+                         + "jakarta.servlet.UnavailableException";
 
             log(msg, e);
 
@@ -1883,7 +1883,7 @@ public class ClickServlet extends HttpServlet {
     /**
      * Provides an Ajax exception handler. Exceptions are wrapped inside a
      * <code>div</code> element and streamed back to the browser. The response status
-     * is set to an {@link javax.servlet.http.HttpServletResponse#SC_INTERNAL_SERVER_ERROR HTTP 500 error}
+     * is set to an {@link jakarta.servlet.http.HttpServletResponse#SC_INTERNAL_SERVER_ERROR HTTP 500 error}
      * which allows the JavaScript that initiated the Ajax request to handle
      * the error as appropriate.
      * <p>

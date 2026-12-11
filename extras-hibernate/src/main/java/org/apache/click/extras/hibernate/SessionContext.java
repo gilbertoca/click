@@ -18,7 +18,7 @@
  */
 package org.apache.click.extras.hibernate;
 
-import javax.servlet.ServletContext;
+import jakarta.servlet.ServletContext;
 import org.apache.click.util.ClickUtils;
 import org.hibernate.HibernateException;
 import org.hibernate.Session;

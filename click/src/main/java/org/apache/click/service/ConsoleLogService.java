@@ -18,7 +18,7 @@
  */
 package org.apache.click.service;
 
-import javax.servlet.ServletContext;
+import jakarta.servlet.ServletContext;
 
 import org.apache.click.util.HtmlStringBuffer;
 

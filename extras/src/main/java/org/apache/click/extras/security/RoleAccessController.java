@@ -18,7 +18,7 @@
  */
 package org.apache.click.extras.security;
 
-import javax.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletRequest;
 
 /**
  * Provides a Role based access controller class. This access controller uses the

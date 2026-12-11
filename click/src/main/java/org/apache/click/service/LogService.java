@@ -18,7 +18,7 @@
  */
 package org.apache.click.service;
 
-import javax.servlet.ServletContext;
+import jakarta.servlet.ServletContext;
 
 /**
  * Provides a logging service for the Click runtime.

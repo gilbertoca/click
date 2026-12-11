@@ -18,7 +18,7 @@
  */
 package org.apache.click.examples.springsecurity;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 
 import org.apache.click.examples.domain.User;
 import org.apache.click.examples.service.UserService;

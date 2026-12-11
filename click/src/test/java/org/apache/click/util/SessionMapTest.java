@@ -21,7 +21,7 @@ package org.apache.click.util;
 import java.util.HashMap;
 import java.util.Map;
 
-import javax.servlet.http.HttpSession;
+import jakarta.servlet.http.HttpSession;
 
 import org.junit.Assert;
 import junit.framework.TestCase;

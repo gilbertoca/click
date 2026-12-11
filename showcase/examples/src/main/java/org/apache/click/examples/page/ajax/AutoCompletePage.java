@@ -20,7 +20,7 @@ package org.apache.click.examples.page.ajax;
 
 import java.util.List;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 
 import org.apache.click.control.FieldSet;
 import org.apache.click.control.Form;

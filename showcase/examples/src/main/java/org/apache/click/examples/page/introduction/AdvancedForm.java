@@ -20,7 +20,7 @@ package org.apache.click.examples.page.introduction;
 
 import java.util.ArrayList;
 import java.util.List;
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 
 import org.apache.click.Page;
 import org.apache.click.control.Checkbox;

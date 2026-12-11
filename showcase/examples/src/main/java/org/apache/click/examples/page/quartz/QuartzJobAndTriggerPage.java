@@ -18,7 +18,7 @@
  */
 package org.apache.click.examples.page.quartz;
 
-import javax.servlet.ServletContext;
+import jakarta.servlet.ServletContext;
 
 import org.apache.click.ActionListener;
 import org.apache.click.Control;

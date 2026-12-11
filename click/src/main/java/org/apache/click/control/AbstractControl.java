@@ -31,7 +31,7 @@ import java.util.Set;
 import java.util.StringTokenizer;
 import java.util.Map.Entry;
 
-import javax.servlet.ServletContext;
+import jakarta.servlet.ServletContext;
 
 import org.apache.click.ActionEventDispatcher;
 import org.apache.click.ActionListener;

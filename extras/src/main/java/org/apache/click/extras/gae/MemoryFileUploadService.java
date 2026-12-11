@@ -18,8 +18,8 @@
  */
 package org.apache.click.extras.gae;
 
-import javax.servlet.ServletContext;
-import javax.servlet.http.HttpServletRequest;
+import jakarta.servlet.ServletContext;
+import jakarta.servlet.http.HttpServletRequest;
 import org.apache.click.service.CommonsFileUploadService;
 import org.apache.commons.fileupload2.core.FileItemFactory;
 

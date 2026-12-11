@@ -130,7 +130,7 @@ public class BasicResourceServiceTest extends TestCase {
         resourceService.renderResource(request, response);
 
         assertTrue("Response should be an error", response.isError());
-        assertEquals(javax.servlet.http.HttpServletResponse.SC_NOT_FOUND, response.getCode());
+        assertEquals(jakarta.servlet.http.HttpServletResponse.SC_NOT_FOUND, response.getCode());
     }    
 
     private File makeTmpDir() throws IOException {

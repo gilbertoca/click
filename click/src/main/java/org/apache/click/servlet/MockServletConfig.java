@@ -22,11 +22,11 @@ import java.util.Collections;
 import java.util.Enumeration;
 import java.util.HashMap;
 import java.util.Map;
-import javax.servlet.ServletConfig;
-import javax.servlet.ServletContext;
+import jakarta.servlet.ServletConfig;
+import jakarta.servlet.ServletContext;
 
 /**
- * Mock implementation of {@link javax.servlet.ServletConfig}.
+ * Mock implementation of {@link jakarta.servlet.ServletConfig}.
  * <p>
  * Implements all of the methods from the standard ServletConfig class plus
  * helper methods to aid setting up a config.

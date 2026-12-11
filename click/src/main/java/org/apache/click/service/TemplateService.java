@@ -22,7 +22,7 @@ import java.io.IOException;
 import java.io.Writer;
 import java.util.Map;
 
-import javax.servlet.ServletContext;
+import jakarta.servlet.ServletContext;
 
 import org.apache.click.Page;
 
@@ -54,7 +54,7 @@ public interface TemplateService {
      * This method is invoked after the TemplateService has been constructed.
      * <p>
      * Note you can access {@link ConfigService} by invoking
-     * {@link org.apache.click.util.ClickUtils#getConfigService(javax.servlet.ServletContext)}
+     * {@link org.apache.click.util.ClickUtils#getConfigService(jakarta.servlet.ServletContext)}
      *
      * @param servletContext the application servlet context
      * @throws Exception if an error occurs initializing the Template Service

@@ -18,7 +18,7 @@
  */
 package org.apache.click.examples.page;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 
 import org.apache.click.Page;
 import org.apache.click.control.Checkbox;

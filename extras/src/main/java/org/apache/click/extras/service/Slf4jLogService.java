@@ -19,7 +19,7 @@
 package org.apache.click.extras.service;
 
 
-import javax.servlet.ServletContext;
+import jakarta.servlet.ServletContext;
 
 import org.apache.click.service.LogService;
 import org.slf4j.Logger;
@@ -53,7 +53,7 @@ public class Slf4jLogService implements LogService {
     protected String name = "Click";
 
     /**
-     * @see LogService#onInit(javax.servlet.ServletContext)
+     * @see LogService#onInit(jakarta.servlet.ServletContext)
      *
      * @param servletContext the application servlet context
      * @throws Exception if an error occurs initializing the LogService

@@ -27,8 +27,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletRequestWrapper;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletRequestWrapper;
 
 import org.apache.click.service.FileUploadService;
 import org.apache.click.util.ClickUtils;
@@ -151,7 +151,7 @@ class ClickRequestWrapper extends HttpServletRequestWrapper {
     }
 
     /**
-     * @see javax.servlet.ServletRequest#getParameter(String)
+     * @see jakarta.servlet.ServletRequest#getParameter(String)
      */
     @Override
     public String getParameter(String name) {
@@ -168,7 +168,7 @@ class ClickRequestWrapper extends HttpServletRequestWrapper {
     }
 
     /**
-     * @see javax.servlet.ServletRequest#getParameterNames()
+     * @see jakarta.servlet.ServletRequest#getParameterNames()
      */
     @Override
     @SuppressWarnings("unchecked")
@@ -182,7 +182,7 @@ class ClickRequestWrapper extends HttpServletRequestWrapper {
     }
 
     /**
-     * @see javax.servlet.ServletRequest#getParameterValues(String)
+     * @see jakarta.servlet.ServletRequest#getParameterValues(String)
      */
     @Override
     public String[] getParameterValues(String name) {
@@ -194,7 +194,7 @@ class ClickRequestWrapper extends HttpServletRequestWrapper {
     }
 
     /**
-     * @see javax.servlet.ServletRequest#getParameterMap()
+     * @see jakarta.servlet.ServletRequest#getParameterMap()
      */
     @Override
     @SuppressWarnings("unchecked")

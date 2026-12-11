@@ -18,8 +18,8 @@
  */
 package org.apache.click.extras.htmx;
 
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import org.apache.click.ActionResult;
 import org.apache.click.Behavior;
 import org.apache.click.Context;

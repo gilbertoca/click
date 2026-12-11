@@ -21,7 +21,7 @@ package org.apache.click.examples.page.control;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 import org.apache.cayenne.access.DataContext;
 import org.apache.click.ActionListener;
 import org.apache.click.Control;

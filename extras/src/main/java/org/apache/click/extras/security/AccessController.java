@@ -18,7 +18,7 @@
  */
 package org.apache.click.extras.security;
 
-import javax.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletRequest;
 
 /**
  * Provides an interface for controlling request access to security

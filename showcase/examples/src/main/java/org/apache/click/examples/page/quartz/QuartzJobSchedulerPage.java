@@ -21,7 +21,7 @@ package org.apache.click.examples.page.quartz;
 import java.util.Collections;
 import java.util.List;
 
-import javax.servlet.ServletContext;
+import jakarta.servlet.ServletContext;
 
 import org.apache.cayenne.query.Ordering;
 import org.apache.cayenne.query.SortOrder;

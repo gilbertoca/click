@@ -21,7 +21,7 @@ package org.apache.click.examples.page.table;
 import java.text.MessageFormat;
 import java.util.List;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 
 import org.apache.click.control.Column;
 import org.apache.click.control.Table;

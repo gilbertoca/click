@@ -18,7 +18,7 @@
  */
 package org.apache.click.extras.htmx;
 
-import javax.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpServletResponse;
 import junit.framework.TestCase;
 import org.apache.click.ActionResult;
 import org.apache.click.MockContext;

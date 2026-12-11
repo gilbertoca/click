@@ -21,7 +21,7 @@ package org.apache.click.examples.page.table;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 import org.apache.click.control.Column;
 import org.apache.click.control.Form;
 import org.apache.click.control.Option;

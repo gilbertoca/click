@@ -27,10 +27,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-import javax.servlet.ServletContext;
-import javax.servlet.ServletException;
-import javax.servlet.UnavailableException;
-import javax.servlet.http.HttpServletRequest;
+import jakarta.servlet.ServletContext;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.UnavailableException;
+import jakarta.servlet.http.HttpServletRequest;
 
 import org.apache.click.ClickServlet;
 import org.apache.click.Page;
@@ -73,7 +73,7 @@ import org.springframework.web.context.support.WebApplicationContextUtils;
  * <pre class="prettyprint">
  * package com.mycorp.page;
  *
- * import javax.annotation.Resource;
+ * import jakarta.annotation.Resource;
  * import org.apache.click.Page;
  * import org.springframework.stereotype.Component;
  *

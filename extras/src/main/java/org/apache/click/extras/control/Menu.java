@@ -23,8 +23,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.StringTokenizer;
 
-import javax.servlet.ServletContext;
-import javax.servlet.http.HttpServletRequest;
+import jakarta.servlet.ServletContext;
+import jakarta.servlet.http.HttpServletRequest;
 
 import org.apache.click.Context;
 import org.apache.click.control.AbstractControl;
@@ -860,7 +860,7 @@ public class Menu extends AbstractControl {
      * return false.
      * <p/>
      * This method internally uses the
-     * {@link org.apache.click.extras.security.AccessController#hasAccess(javax.servlet.http.HttpServletRequest, java.lang.String) AccessController#hasAccess(HttpServletRequest request, String roleName)}
+     * {@link org.apache.click.extras.security.AccessController#hasAccess(jakarta.servlet.http.HttpServletRequest, java.lang.String) AccessController#hasAccess(HttpServletRequest request, String roleName)}
      * method where the rolenames are derived from the {@link #getRoles()} property.
      * <p/>
      * If no {@link #getRoles() roles} are defined, the AccessController are invoked

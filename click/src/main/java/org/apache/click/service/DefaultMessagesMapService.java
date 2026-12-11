@@ -21,7 +21,7 @@ package org.apache.click.service;
 import java.util.Locale;
 import java.util.Map;
 
-import javax.servlet.ServletContext;
+import jakarta.servlet.ServletContext;
 
 import org.apache.click.util.MessagesMap;
 

@@ -19,7 +19,7 @@
 package org.apache.click.examples.page.cayenne;
 
 import java.util.List;
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 import org.apache.cayenne.DataObject;
 
 import org.apache.cayenne.query.SelectQuery;

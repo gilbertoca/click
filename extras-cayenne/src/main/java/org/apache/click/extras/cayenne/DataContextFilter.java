@@ -20,22 +20,21 @@ package org.apache.click.extras.cayenne;
 
 import java.io.IOException;
 
-import javax.servlet.Filter;
-import javax.servlet.FilterChain;
-import javax.servlet.FilterConfig;
-import javax.servlet.ServletContext;
-import javax.servlet.ServletException;
-import javax.servlet.ServletRequest;
-import javax.servlet.ServletResponse;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpSession;
+import jakarta.servlet.Filter;
+import jakarta.servlet.FilterChain;
+import jakarta.servlet.FilterConfig;
+import jakarta.servlet.ServletContext;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.ServletRequest;
+import jakarta.servlet.ServletResponse;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpSession;
 
 import org.apache.cayenne.BaseContext;
 import org.apache.cayenne.LifecycleListener;
 import org.apache.cayenne.access.DataContext;
 import org.apache.cayenne.access.DataDomain;
 import org.apache.cayenne.configuration.server.ServerRuntime;
-import org.apache.cayenne.configuration.web.WebUtil;
 import org.apache.cayenne.map.LifecycleEvent;
 import org.apache.cayenne.reflect.LifecycleCallbackRegistry;
 import org.apache.click.service.ConfigService;
@@ -238,7 +237,7 @@ public class DataContextFilter implements Filter {
         filterConfig = config;
         ServletContext context = filterConfig.getServletContext();
         // WebUtil returns CayenneRuntime, so cast it to ServerRuntime
-        ServerRuntime runtime = (ServerRuntime) WebUtil.getCayenneRuntime(context);
+        ServerRuntime runtime = (ServerRuntime) filterConfig.getServletContext().getAttribute("cayenne.runtime");
         this.dataDomain = runtime.getDataDomain();
 
         String value = null;
@@ -306,7 +305,7 @@ public class DataContextFilter implements Filter {
      */
     public void destroy() {
         // 1. Get the runtime using WebUtil
-        ServerRuntime runtime = (ServerRuntime) WebUtil.getCayenneRuntime(filterConfig.getServletContext());
+        ServerRuntime runtime = (ServerRuntime) filterConfig.getServletContext().getAttribute("cayenne.runtime");
 
         // 2. Shut down the runtime (closes connections, pools, and cleaners)
         if (runtime != null) {
@@ -440,7 +439,7 @@ public class DataContextFilter implements Filter {
      */
     protected DataContext createDataContext() {
         // 1. Get the Runtime from the ServletContext
-        ServerRuntime runtime = (ServerRuntime) WebUtil.getCayenneRuntime(filterConfig.getServletContext());
+        ServerRuntime runtime = (ServerRuntime) filterConfig.getServletContext().getAttribute("cayenne.runtime");
 
         // 2. Create the context. 
         // Note: shared-cache is now managed globally in the ServerRuntime builder, 

@@ -20,7 +20,7 @@ package org.apache.click.examples.page.general;
 
 import java.util.List;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 
 import org.apache.click.control.AbstractLink;
 import org.apache.click.control.Column;

@@ -22,10 +22,10 @@ import org.apache.click.servlet.MockServletConfig;
 import org.apache.click.servlet.MockResponse;
 import org.apache.click.servlet.MockRequest;
 import java.util.Locale;
-import javax.servlet.ServletConfig;
+import jakarta.servlet.ServletConfig;
 
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import org.apache.click.service.ConfigService;
 import org.apache.click.service.ConsoleLogService;
 import org.apache.click.servlet.MockServletContext;

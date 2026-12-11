@@ -27,7 +27,7 @@ import java.io.Writer;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
-import javax.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpServletResponse;
 import org.apache.click.util.ClickUtils;
 
 /**
@@ -262,7 +262,7 @@ public class ActionResult {
 
     /**
      * Construct the ActionResult for the given content. The
-     * <code>{@link javax.servlet.http.HttpServletResponse#setContentType(java.lang.String) response content type}</code>
+     * <code>{@link jakarta.servlet.http.HttpServletResponse#setContentType(java.lang.String) response content type}</code>
      * will default to {@link #TEXT}, unless overridden.
      *
      * @param content the content to stream back to the client
@@ -273,7 +273,7 @@ public class ActionResult {
 
     /**
      * Construct a new empty ActionResult. The
-     * <code>{@link javax.servlet.http.HttpServletResponse#setContentType(java.lang.String) response content type}</code>
+     * <code>{@link jakarta.servlet.http.HttpServletResponse#setContentType(java.lang.String) response content type}</code>
      * will default to {@link #TEXT}, unless overridden.
      */
     public ActionResult() {

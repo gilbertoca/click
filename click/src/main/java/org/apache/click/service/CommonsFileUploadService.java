@@ -21,15 +21,15 @@ package org.apache.click.service;
 import java.io.File;
 import java.util.List;
 
-import javax.servlet.ServletContext;
-import javax.servlet.http.HttpServletRequest;
+import jakarta.servlet.ServletContext;
+import jakarta.servlet.http.HttpServletRequest;
 
 import org.apache.click.util.ClickUtils;
+import org.apache.commons.fileupload2.core.DiskFileItemFactory;
 import org.apache.commons.fileupload2.core.FileItem;
 import org.apache.commons.fileupload2.core.FileItemFactory;
 import org.apache.commons.fileupload2.core.FileUploadException;
-import org.apache.commons.fileupload2.javax.JavaxServletFileUpload;
-import org.apache.commons.fileupload2.core.DiskFileItemFactory;
+import org.apache.commons.fileupload2.jakarta.servlet6.JakartaServletFileUpload;
 import org.apache.commons.lang3.Validate;
 
 /**
@@ -154,8 +154,8 @@ public class CommonsFileUploadService implements FileUploadService {
 
         FileItemFactory<?> fileItemFactory = createFileItemFactory(request);
 
-        JavaxServletFileUpload<?, ?> fileUpload
-                = new JavaxServletFileUpload<>(fileItemFactory);
+        JakartaServletFileUpload<?, ?> fileUpload
+                = new JakartaServletFileUpload<>(fileItemFactory);
 
         if (fileSizeMax > 0) {
             fileUpload.setMaxFileSize(fileSizeMax);

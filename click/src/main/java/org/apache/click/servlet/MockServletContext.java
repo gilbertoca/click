@@ -40,25 +40,25 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
-import javax.servlet.Filter;
-import javax.servlet.FilterRegistration;
+import jakarta.servlet.Filter;
+import jakarta.servlet.FilterRegistration;
 
-import javax.servlet.RequestDispatcher;
-import javax.servlet.Servlet;
-import javax.servlet.ServletContext;
-import javax.servlet.ServletException;
-import javax.servlet.ServletRegistration;
-import javax.servlet.ServletRegistration.Dynamic;
-import javax.servlet.SessionCookieConfig;
-import javax.servlet.SessionTrackingMode;
-import javax.servlet.descriptor.JspConfigDescriptor;
+import jakarta.servlet.RequestDispatcher;
+import jakarta.servlet.Servlet;
+import jakarta.servlet.ServletContext;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.ServletRegistration;
+import jakarta.servlet.ServletRegistration.Dynamic;
+import jakarta.servlet.SessionCookieConfig;
+import jakarta.servlet.SessionTrackingMode;
+import jakarta.servlet.descriptor.JspConfigDescriptor;
 import org.apache.click.util.ClickUtils;
 import org.apache.click.util.HtmlStringBuffer;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.lang3.StringUtils;
 
 /**
- * Mock implementation of {@link javax.servlet.ServletContext}.
+ * Mock implementation of {@link jakarta.servlet.ServletContext}.
  * <p>
  * This implementation supports all of the standard context methods except for
  * request dispatching which just indicates what is being dispatched to, rather
@@ -260,7 +260,7 @@ public class MockServletContext implements ServletContext {
      * up a temporary work directory for things like file uploads.
      * <p>
      * <b>Note</b> this temporary work directory is set as the value of the
-     * ServletContext attribute 'javax.servlet.context.tempdir'.
+     * ServletContext attribute 'jakarta.servlet.context.tempdir'.
      * <p>
      * The temporary work directory defaults to
      * System.getProperty("java.io.tmpdir").
@@ -284,7 +284,7 @@ public class MockServletContext implements ServletContext {
      * up a temporary work directory for things like file uploads.
      * <p>
      * <b>Note</b> this temporary work directory is set as the value of the
-     * ServletContext attribute 'javax.servlet.context.tempdir'.
+     * ServletContext attribute 'jakarta.servlet.context.tempdir'.
      *
      * @param contextPath the servlet context path
      * @param webappPath the path to the root of the web application
@@ -379,7 +379,7 @@ public class MockServletContext implements ServletContext {
      * @throws IllegalStateException if the {@link #getTempPath()} is not valid
      */
     public void createTempDir() {
-        attributes.put("javax.servlet.context.tempdir", null);
+        attributes.put("jakarta.servlet.context.tempdir", null);
 
         if (StringUtils.isNotBlank(getTempPath())) {
             final File tempDirectory = new File(getTempPath());
@@ -388,7 +388,7 @@ public class MockServletContext implements ServletContext {
             }
             if (tempDirectory.exists() && tempDirectory.isDirectory()) {
                 deleteDirectoryOnShutdown(tempDirectory);
-                attributes.put("javax.servlet.context.tempdir", tempDirectory);
+                attributes.put("jakarta.servlet.context.tempdir", tempDirectory);
                 System.out.println("    WEB temp directory defined at -> "
                         + tempDirectory.getAbsolutePath());
             } else {

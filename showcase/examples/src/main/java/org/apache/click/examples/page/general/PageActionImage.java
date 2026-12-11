@@ -20,7 +20,7 @@ package org.apache.click.examples.page.general;
 
 import java.io.IOException;
 import java.io.InputStream;
-import javax.servlet.ServletContext;
+import jakarta.servlet.ServletContext;
 import org.apache.click.Context;
 import org.apache.click.ActionResult;
 import org.apache.click.examples.page.BorderPage;

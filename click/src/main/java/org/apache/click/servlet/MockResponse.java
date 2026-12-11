@@ -36,13 +36,13 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TimeZone;
 
-import javax.servlet.ServletOutputStream;
-import javax.servlet.WriteListener;
-import javax.servlet.http.Cookie;
-import javax.servlet.http.HttpServletResponse;
+import jakarta.servlet.ServletOutputStream;
+import jakarta.servlet.WriteListener;
+import jakarta.servlet.http.Cookie;
+import jakarta.servlet.http.HttpServletResponse;
 
 /**
- * Mock implementation of {@link javax.servlet.http.HttpServletResponse}.
+ * Mock implementation of {@link jakarta.servlet.http.HttpServletResponse}.
  * <p>
  * Implements all of the methods from the standard HttpServletResponse class
  * plus helper methods to aid viewing the generated
@@ -84,7 +84,7 @@ public class MockResponse implements HttpServletResponse {
 
     /**
      * The response code, defaults to
-     * {@link javax.servlet.http.HttpServletResponse#SC_OK}.
+     * {@link jakarta.servlet.http.HttpServletResponse#SC_OK}.
      */
     private int code = HttpServletResponse.SC_OK;
 
@@ -114,7 +114,7 @@ public class MockResponse implements HttpServletResponse {
 
     /**
      * The response status, defaults to
-     * {@link javax.servlet.http.HttpServletResponse#SC_OK}.
+     * {@link jakarta.servlet.http.HttpServletResponse#SC_OK}.
      */
     private int status = HttpServletResponse.SC_OK;
 
@@ -530,6 +530,15 @@ public class MockResponse implements HttpServletResponse {
         redirectUrl = url;
     }
 
+    @Override
+    public void sendRedirect(String location, int sc, boolean clearBuffer) throws java.io.IOException {
+        if (clearBuffer) {
+            resetBuffer();
+        }
+        setStatus(sc);
+        setHeader("Location", location);
+    }
+    
     /**
      * Method ignored.
      *

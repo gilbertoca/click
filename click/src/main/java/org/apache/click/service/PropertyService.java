@@ -21,7 +21,7 @@ package org.apache.click.service;
 import java.io.IOException;
 import java.util.Map;
 
-import javax.servlet.ServletContext;
+import jakarta.servlet.ServletContext;
 
 /**
  * Provide a property service with property get and set utility methods.

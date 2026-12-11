@@ -24,14 +24,14 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Random;
 
-import javax.servlet.ServletContext;
-import javax.servlet.http.HttpSession;
+import jakarta.servlet.ServletContext;
+import jakarta.servlet.http.HttpSession;
 
 import org.apache.click.util.HtmlStringBuffer;
 import org.apache.commons.lang3.StringUtils;
 
 /**
- * Mock implementation of {@link javax.servlet.http.HttpSession}.
+ * Mock implementation of {@link jakarta.servlet.http.HttpSession}.
  * <p>
  * Implements all of the methods from the standard HttpSession class plus
  * helper methods to aid setting up a session.
@@ -120,7 +120,7 @@ public class MockSession implements HttpSession {
     // -------------------------------------------------------- Session Methods
 
     /**
-     * @see javax.servlet.http.HttpSession#getAttributeNames()
+     * @see jakarta.servlet.http.HttpSession#getAttributeNames()
      *
      * @return an Enumeration of String objects specifying the names of all the
      * objects bound to this session
@@ -130,7 +130,7 @@ public class MockSession implements HttpSession {
     }
 
     /**
-     * @see javax.servlet.http.HttpSession#getCreationTime()
+     * @see jakarta.servlet.http.HttpSession#getCreationTime()
      *
      * @return a long specifying when this session was created, expressed in
      * milliseconds since 1/1/1970 GMT
@@ -140,7 +140,7 @@ public class MockSession implements HttpSession {
     }
 
     /**
-     * @see javax.servlet.http.HttpSession#getId()
+     * @see jakarta.servlet.http.HttpSession#getId()
      *
      * @return a string specifying the identifier assigned to this session
      */
@@ -152,7 +152,7 @@ public class MockSession implements HttpSession {
      * This method will return the current time by invoking
      * System.currentTimeMillis().
      *
-     * @see javax.servlet.http.HttpSession#getLastAccessedTime()
+     * @see jakarta.servlet.http.HttpSession#getLastAccessedTime()
      *
      * @return a long representing the last time the client sent a request
      * associated with this session, expressed in milliseconds since 1/1/1970 GMT
@@ -162,7 +162,7 @@ public class MockSession implements HttpSession {
     }
 
     /**
-     * @see javax.servlet.http.HttpSession#getMaxInactiveInterval()
+     * @see jakarta.servlet.http.HttpSession#getMaxInactiveInterval()
      *
      * @return an integer specifying the number of seconds this session remains
      * open between client requests
@@ -172,7 +172,7 @@ public class MockSession implements HttpSession {
     }
 
     /**
-     * @see javax.servlet.http.HttpSession#getServletContext()
+     * @see jakarta.servlet.http.HttpSession#getServletContext()
      *
      * @return the session servletContext
      */
@@ -181,17 +181,7 @@ public class MockSession implements HttpSession {
     }
 
     /**
-     * @see javax.servlet.http.HttpSession#getSessionContext()
-     *
-     * @return the session sessionContext
-     */
-    @SuppressWarnings("deprecation")
-    public javax.servlet.http.HttpSessionContext getSessionContext() {
-        return null;
-    }
-
-    /**
-     * @see javax.servlet.http.HttpSession#getValueNames()
+     * @see jakarta.servlet.http.HttpSession#getValueNames()
      *
      * @return an array of String  objects specifying the names of all the
      * objects bound to this session
@@ -201,14 +191,14 @@ public class MockSession implements HttpSession {
     }
 
     /**
-     * @see javax.servlet.http.HttpSession#invalidate()
+     * @see jakarta.servlet.http.HttpSession#invalidate()
      */
     public void invalidate() {
         attributes.clear();
     }
 
     /**
-     * @see javax.servlet.http.HttpSession#isNew()
+     * @see jakarta.servlet.http.HttpSession#isNew()
      *
      * @return true if the server has created a session, but the client has not
      * yet joined
@@ -218,7 +208,7 @@ public class MockSession implements HttpSession {
     }
 
     /**
-     * @see javax.servlet.http.HttpSession#setMaxInactiveInterval(int)
+     * @see jakarta.servlet.http.HttpSession#setMaxInactiveInterval(int)
      *
      * @param maxInterval an integer specifying the number of seconds
      */
@@ -227,7 +217,7 @@ public class MockSession implements HttpSession {
     }
 
     /**
-     * @see javax.servlet.http.HttpSession#removeValue(java.lang.String)
+     * @see jakarta.servlet.http.HttpSession#removeValue(java.lang.String)
      *
      * @param name the name of the object to remove from this session
      */
@@ -236,7 +226,7 @@ public class MockSession implements HttpSession {
     }
 
     /**
-     * @see javax.servlet.http.HttpSession#removeAttribute(java.lang.String)
+     * @see jakarta.servlet.http.HttpSession#removeAttribute(java.lang.String)
      *
      * @param name the name of the object to remove from this session
      */
@@ -245,7 +235,7 @@ public class MockSession implements HttpSession {
     }
 
     /**
-     * @see javax.servlet.http.HttpSession#getAttribute(java.lang.String)
+     * @see jakarta.servlet.http.HttpSession#getAttribute(java.lang.String)
      *
      * @param name a string specifying the name of the object
      * @return the object with the specified name
@@ -255,7 +245,7 @@ public class MockSession implements HttpSession {
     }
 
     /**
-     * @see javax.servlet.http.HttpSession#getValue(java.lang.String)
+     * @see jakarta.servlet.http.HttpSession#getValue(java.lang.String)
      *
      * @param name a string specifying the name of the object
      * @return the object with the specified name
@@ -265,7 +255,7 @@ public class MockSession implements HttpSession {
     }
 
     /**
-     * @see javax.servlet.http.HttpSession#setAttribute(java.lang.String, java.lang.Object)
+     * @see jakarta.servlet.http.HttpSession#setAttribute(java.lang.String, java.lang.Object)
      *
      * @param name the name to which the object is bound; cannot be null
      * @param value the object to be bound
@@ -275,7 +265,7 @@ public class MockSession implements HttpSession {
     }
 
     /**
-     * @see javax.servlet.http.HttpSession#putValue(java.lang.String, java.lang.Object)
+     * @see jakarta.servlet.http.HttpSession#putValue(java.lang.String, java.lang.Object)
      *
      * @param name the name to which the object is bound; cannot be null
      * @param value the object to be bound; cannot be null

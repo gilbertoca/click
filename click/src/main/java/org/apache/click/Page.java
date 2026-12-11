@@ -453,7 +453,7 @@ public class Page implements Serializable {
     /**
      * Return the HTTP response character encoding. By default this method returns
      * the request character encoding via
-     * {@link javax.servlet.ServletRequest#getCharacterEncoding()}
+     * {@link jakarta.servlet.ServletRequest#getCharacterEncoding()}
      * <p>
      * The ClickServlet uses the pages character encoding for setting the
      * HttpServletResponse character encoding.

@@ -5,7 +5,7 @@ import org.apache.click.MockContainer;
 import org.apache.click.servlet.MockRequest;
 import org.apache.click.servlet.MockResponse;
 
-import javax.servlet.ServletContext;
+import jakarta.servlet.ServletContext;
 import java.io.File;
 import java.lang.reflect.Field;
 import java.nio.charset.StandardCharsets;
@@ -94,7 +94,7 @@ public class ClickResourceServiceTest extends TestCase {
         resourceService.renderResource(request, response);
 
         assertTrue("Response should be an error", response.isError());
-        assertEquals(javax.servlet.http.HttpServletResponse.SC_NOT_FOUND, response.getCode());
+        assertEquals(jakarta.servlet.http.HttpServletResponse.SC_NOT_FOUND, response.getCode());
     }
 
     public void testIsResourceRequest() throws Exception {

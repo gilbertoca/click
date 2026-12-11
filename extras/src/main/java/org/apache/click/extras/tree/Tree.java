@@ -391,8 +391,8 @@ public class Tree extends AbstractControl {
      * </ul>
      * This method will try and determine which policy should be applied
      * to the current request by checking the value
-     * {@link javax.servlet.http.HttpServletRequest#isRequestedSessionIdFromCookie()}.
-     * If {@link javax.servlet.http.HttpServletRequest#isRequestedSessionIdFromCookie()}
+     * {@link jakarta.servlet.http.HttpServletRequest#isRequestedSessionIdFromCookie()}.
+     * If {@link jakarta.servlet.http.HttpServletRequest#isRequestedSessionIdFromCookie()}
      * returns true, {@link #JAVASCRIPT_COOKIE_POLICY} will be used, otherwise
      * {@link #JAVASCRIPT_SESSION_POLICY}.
      * <p/>
@@ -2461,7 +2461,7 @@ public class Tree extends AbstractControl {
      * <em>selected path</em> storage.
      * <p/>
      * <strong>Note:</strong> this class stores information between requests
-     * in the javax.servlet.http.HttpSession as a attribute. The attributes prefix
+     * in the jakarta.servlet.http.HttpSession as a attribute. The attributes prefix
      * is <code>js_path_handler_</code> followed by the name of the tree
      * {@link Tree#name}. If two tree's in the same session have the same name they
      * will <strong>overwrite</strong> each others session attribute!

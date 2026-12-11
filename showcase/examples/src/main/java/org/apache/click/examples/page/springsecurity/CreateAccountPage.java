@@ -18,7 +18,7 @@
  */
 package org.apache.click.examples.page.springsecurity;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 
 import org.apache.click.ActionListener;
 import org.apache.click.Control;

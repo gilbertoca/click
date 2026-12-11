@@ -28,13 +28,12 @@ import org.apache.click.util.ClickUtils;
 
 import org.apache.click.util.HtmlStringBuffer;
 import org.apache.commons.lang3.StringUtils;
-import org.hibernate.EntityMode;
 import org.hibernate.HibernateException;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.hibernate.Transaction;
-import org.hibernate.metadata.ClassMetadata;
-import org.hibernate.type.Type;
+import org.hibernate.engine.spi.SessionFactoryImplementor;
+import org.hibernate.persister.entity.EntityPersister;
 
 /**
  * Provides Hibernate data aware Form control: &nbsp; &lt;form method='POST'&gt;.
@@ -175,11 +174,11 @@ public class HibernateForm extends Form {
 
         String classname = getClassname(valueClass);
 
-        ClassMetadata classMetadata =
-            getSessionFactory().getClassMetadata(classname);
+        SessionFactoryImplementor sfi = getSessionFactory().unwrap(SessionFactoryImplementor.class);
+        EntityPersister persister = sfi.getMappingMetamodel().getEntityDescriptor(classname);
 
-        Type identifierType = classMetadata.getIdentifierType();
-        oidField = new HiddenField(FO_ID, identifierType.getReturnedClass());
+        Class<?> idClass = persister.getIdentifierType().getReturnedClass();
+        oidField = new HiddenField(FO_ID, idClass);
         add(oidField);
     }
 
@@ -255,7 +254,7 @@ public class HibernateForm extends Form {
 
                 Object valueObject = null;
                 if (oid != null) {
-                    valueObject = getSession().load(valueClass, oid);
+                    valueObject = getSession().getReference(valueClass, oid);
                 } else {
                     valueObject = valueClass.getDeclaredConstructor().newInstance();
                 }
@@ -279,14 +278,9 @@ public class HibernateForm extends Form {
      */
     public void setValueObject(Object valueObject) {
         if (valueObject != null) {
-
-            String classname = getClassname(valueObject.getClass());
-
-            ClassMetadata classMetadata =
-                getSessionFactory().getClassMetadata(classname);
-
-            Object identifier =
-                classMetadata.getIdentifier(valueObject, EntityMode.POJO);
+            Object identifier = getSessionFactory()
+                    .getPersistenceUnitUtil()
+                    .getIdentifier(valueObject);
             oidField.setValueObject(identifier);
 
             copyFrom(valueObject);
@@ -324,7 +318,7 @@ public class HibernateForm extends Form {
 
             transaction = session.beginTransaction();
 
-            session.saveOrUpdate(valueObject);
+            session.merge(valueObject);
 
             transaction.commit();
 
@@ -393,11 +387,12 @@ public class HibernateForm extends Form {
 
             String classname = getClassname(valueClass);
 
-            ClassMetadata metadata = getSessionFactory().getClassMetadata(classname);
+            SessionFactoryImplementor sfi = getSessionFactory().unwrap(SessionFactoryImplementor.class);
+            EntityPersister persister = sfi.getMappingMetamodel().getEntityDescriptor(classname);
 
-            String[] propertyNames = metadata.getPropertyNames();
+            String[] propertyNames = persister.getPropertyNames();
+            boolean[] propertyNullability = persister.getPropertyNullability();
 
-            boolean[] propertyNullability = metadata.getPropertyNullability();
 
             for (int i = 0; i < propertyNames.length; i++) {
                 Field field = getField(propertyNames[i]);

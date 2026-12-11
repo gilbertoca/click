@@ -27,7 +27,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-import javax.servlet.http.HttpSession;
+import jakarta.servlet.http.HttpSession;
 
 /**
  * Provides a Map adaptor for HttpSession objects. A SessionMap instance is
@@ -68,7 +68,7 @@ public class SessionMap implements Map<String, Object> {
      * Returns the time when this session was created, measured in milliseconds
      * since midnight January 1, 1970 GMT.
      *
-     * @see javax.servlet.http.HttpSession#getCreationTime()
+     * @see jakarta.servlet.http.HttpSession#getCreationTime()
      *
      * @return the session creation time, or -1 if no session is available
      */
@@ -85,7 +85,7 @@ public class SessionMap implements Map<String, Object> {
      * session. The identifier is assigned by the servlet container and is
      * implementation dependent.
      *
-     * @see javax.servlet.http.HttpSession#getId()
+     * @see jakarta.servlet.http.HttpSession#getId()
      *
      * @return the session id, or null if no session is available
      */
@@ -102,7 +102,7 @@ public class SessionMap implements Map<String, Object> {
      * session, as the number of milliseconds since midnight January 1, 1970 GMT,
      * and marked by the time the container received the request.
      *
-     * @see javax.servlet.http.HttpSession#getLastAccessedTime()
+     * @see jakarta.servlet.http.HttpSession#getLastAccessedTime()
      *
      * @return the session last accessed time, or -1 if no session is available
      */
@@ -119,7 +119,7 @@ public class SessionMap implements Map<String, Object> {
      * container will invalidate this session. A negative time indicates the
      * session should never timeout.
      *
-     * @see javax.servlet.http.HttpSession#getMaxInactiveInterval()
+     * @see jakarta.servlet.http.HttpSession#getMaxInactiveInterval()
      *
      * @return the session max inactive interval in seconds, or -1 if no session is available
      */

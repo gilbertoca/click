@@ -23,7 +23,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
-import javax.servlet.ServletContext;
+import jakarta.servlet.ServletContext;
 
 import org.apache.click.Page;
 import org.apache.click.PageInterceptor;
@@ -43,7 +43,7 @@ import org.apache.click.util.Format;
  * However it is possible to specify a different implementation.
  * <p>
  * For example you can subclass XmlConfigService and override methods such as
- * {@link #onInit(javax.servlet.ServletContext)} to alter initialization
+ * {@link #onInit(jakarta.servlet.ServletContext)} to alter initialization
  * behavior.
  * <p>
  * For Click to recognize your custom service class you must set the

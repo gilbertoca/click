@@ -21,7 +21,7 @@ package org.apache.click.examples.page.form;
 import java.io.Serializable;
 import java.util.List;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 
 import org.apache.click.control.Checkbox;
 import org.apache.click.control.Field;

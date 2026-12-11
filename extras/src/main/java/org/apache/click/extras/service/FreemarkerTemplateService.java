@@ -22,8 +22,6 @@ import java.io.IOException;
 import java.io.Writer;
 import java.util.Map;
 
-import javax.servlet.ServletContext;
-
 import org.apache.click.Page;
 import org.apache.click.service.ConfigService;
 import org.apache.click.service.LogService;
@@ -35,12 +33,13 @@ import org.apache.commons.lang3.Validate;
 import freemarker.cache.ClassTemplateLoader;
 import freemarker.cache.MultiTemplateLoader;
 import freemarker.cache.TemplateLoader;
-import freemarker.cache.WebappTemplateLoader;
+import freemarker.ext.jakarta.servlet.WebappTemplateLoader;
 import freemarker.log.Logger;
 import freemarker.template.Configuration;
 import freemarker.template.ObjectWrapper;
 import freemarker.template.Template;
 import freemarker.template.TemplateExceptionHandler;
+import jakarta.servlet.ServletContext;
 
 /**
  * Provides a <a target="_blank" href="http://www.freemarker.org/">Freemarker</a> TemplateService class.
@@ -148,7 +147,7 @@ public class FreemarkerTemplateService implements TemplateService {
     // --------------------------------------------------------- Public Methods
 
     /**
-     * @see TemplateService#onInit(javax.servlet.ServletContext)
+     * @see TemplateService#onInit(jakarta.servlet.ServletContext)
      *
      * @param servletContext the application servlet context
      * @throws Exception if an error occurs initializing the Template Service

@@ -55,10 +55,10 @@ import java.util.TreeMap;
 import java.util.zip.GZIPInputStream;
 import java.util.zip.GZIPOutputStream;
 
-import javax.servlet.ServletContext;
-import javax.servlet.http.Cookie;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
+import jakarta.servlet.ServletContext;
+import jakarta.servlet.http.Cookie;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
 
@@ -77,7 +77,7 @@ import org.apache.click.service.ConfigService;
 import org.apache.click.service.LogService;
 
 import org.apache.commons.codec.binary.Base64;
-import org.apache.commons.fileupload2.javax.JavaxServletFileUpload;
+import org.apache.commons.fileupload2.jakarta.servlet6.JakartaServletDiskFileUpload;
 import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang3.ClassUtils;
 import org.apache.commons.lang3.StringUtils;
@@ -929,14 +929,14 @@ public class ClickUtils {
      * <li>path - the {@link org.apache.click.Page#path path} of the <code>page</code>
      * template.
      * </li>
-     * <li>request - the page {@link javax.servlet.http.HttpServletRequest}
+     * <li>request - the page {@link jakarta.servlet.http.HttpServletRequest}
      * object.
      * </li>
-     * <li>response - the page {@link javax.servlet.http.HttpServletResponse}
+     * <li>response - the page {@link jakarta.servlet.http.HttpServletResponse}
      * object.
      * </li>
      * <li>session - the {@link SessionMap} adaptor for the users
-     * {@link javax.servlet.http.HttpSession}.
+     * {@link jakarta.servlet.http.HttpSession}.
      * </li>
      * </ul>
      *
@@ -1079,7 +1079,7 @@ public class ClickUtils {
      * @return true if the request is a multi-part content type POST request
      */
     public static boolean isMultipartRequest(HttpServletRequest request) {
-        return JavaxServletFileUpload.isMultipartContent(request);
+        return JakartaServletDiskFileUpload.isMultipartContent(request);
     }
 
     /**
@@ -2513,12 +2513,12 @@ public class ClickUtils {
         // Servlet 2.3 specification.
 
         String path = (String)
-            request.getAttribute("javax.servlet.include.servlet_path");
+            request.getAttribute("jakarta.servlet.include.servlet_path");
 
         // Also take into account the PathInfo stated on
         // SRV.4.4 Request Path Elements.
         String info = (String)
-            request.getAttribute("javax.servlet.include.path_info");
+            request.getAttribute("jakarta.servlet.include.path_info");
 
         if (path == null) {
             path = request.getServletPath();
@@ -2548,7 +2548,7 @@ public class ClickUtils {
         // special attribute holds the correct path.  See section 8.3 of the
         // Servlet 2.3 specification.
 
-        String requestURI = (String) request.getAttribute("javax.servlet.include.request_uri");
+        String requestURI = (String) request.getAttribute("jakarta.servlet.include.request_uri");
 
         if (requestURI == null) {
             requestURI = request.getRequestURI();

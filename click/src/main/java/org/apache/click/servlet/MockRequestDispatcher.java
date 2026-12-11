@@ -19,14 +19,14 @@
 package org.apache.click.servlet;
 
 import java.io.IOException;
-import javax.servlet.RequestDispatcher;
-import javax.servlet.ServletException;
-import javax.servlet.ServletRequest;
-import javax.servlet.ServletResponse;
+import jakarta.servlet.RequestDispatcher;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.ServletRequest;
+import jakarta.servlet.ServletResponse;
 import org.apache.click.MockContainer;
 
 /**
- * Mock implementation of {@link javax.servlet.RequestDispatcher}.
+ * Mock implementation of {@link jakarta.servlet.RequestDispatcher}.
  * <p>
  * This RequestDispatcher sets the resource path on the request when
  * {@link #forward(ServletRequest, ServletResponse)} or
@@ -59,7 +59,7 @@ public class MockRequestDispatcher implements RequestDispatcher {
      * @param request the servlet request
      * @param response the servlet response
      *
-     * @throws javax.servlet.ServletException if the response was already
+     * @throws jakarta.servlet.ServletException if the response was already
      * committed
      * @throws java.io.IOException if the target resource throws this exception
      */
@@ -77,7 +77,7 @@ public class MockRequestDispatcher implements RequestDispatcher {
      * @param request the servlet request
      * @param response the servlet response
      *
-     * @throws javax.servlet.ServletException if the response was already
+     * @throws jakarta.servlet.ServletException if the response was already
      * committed
      * @throws java.io.IOException if the target resource throws this exception
      */

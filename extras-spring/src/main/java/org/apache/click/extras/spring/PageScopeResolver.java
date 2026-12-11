@@ -39,7 +39,7 @@ import org.springframework.context.annotation.ScopeMetadataResolver;
  * <pre class="prettyprint">
  * package com.mycorp.page;
  *
- * import javax.annotation.Resource;
+ * import jakarta.annotation.Resource;
  * import org.apache.click.Page;
  * import org.springframework.stereotype.Component;
  *

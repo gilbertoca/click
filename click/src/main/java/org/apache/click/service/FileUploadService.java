@@ -20,8 +20,8 @@ package org.apache.click.service;
 
 import java.util.List;
 
-import javax.servlet.ServletContext;
-import javax.servlet.http.HttpServletRequest;
+import jakarta.servlet.ServletContext;
+import jakarta.servlet.http.HttpServletRequest;
 
 import org.apache.commons.fileupload2.core.FileItem;
 import org.apache.commons.fileupload2.core.FileUploadException;
@@ -40,7 +40,7 @@ public interface FileUploadService {
      * This method is invoked after the FileUploadService has been constructed.
      * <p>
      * Note you can access {@link ConfigService} by invoking
-     * {@link org.apache.click.util.ClickUtils#getConfigService(javax.servlet.ServletContext)}
+     * {@link org.apache.click.util.ClickUtils#getConfigService(jakarta.servlet.ServletContext)}
      *
      * @param servletContext the application servlet context
      * @throws Exception if an error occurs initializing the FileUploadService

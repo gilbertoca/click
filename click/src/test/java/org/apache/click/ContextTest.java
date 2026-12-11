@@ -18,7 +18,7 @@
  */
 package org.apache.click;
 
-import javax.servlet.http.HttpSession;
+import jakarta.servlet.http.HttpSession;
 import org.junit.Assert;
 import junit.framework.TestCase;
 

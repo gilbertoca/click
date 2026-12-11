@@ -43,28 +43,29 @@ import java.util.Locale;
 import java.util.Map;
 
 import java.util.Random;
-import javax.servlet.AsyncContext;
-import javax.servlet.DispatcherType;
-import javax.servlet.ReadListener;
-import javax.servlet.RequestDispatcher;
-import javax.servlet.ServletContext;
-import javax.servlet.ServletException;
-import javax.servlet.ServletInputStream;
-import javax.servlet.ServletRequest;
-import javax.servlet.ServletResponse;
-import javax.servlet.http.Cookie;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
-import javax.servlet.http.HttpSession;
-import javax.servlet.http.HttpUpgradeHandler;
-import javax.servlet.http.Part;
+import jakarta.servlet.AsyncContext;
+import jakarta.servlet.DispatcherType;
+import jakarta.servlet.ReadListener;
+import jakarta.servlet.RequestDispatcher;
+import jakarta.servlet.ServletConnection;
+import jakarta.servlet.ServletContext;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.ServletInputStream;
+import jakarta.servlet.ServletRequest;
+import jakarta.servlet.ServletResponse;
+import jakarta.servlet.http.Cookie;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
+import jakarta.servlet.http.HttpUpgradeHandler;
+import jakarta.servlet.http.Part;
 import org.apache.click.util.ClickUtils;
-import org.apache.commons.fileupload2.javax.JavaxServletFileUpload;
+import org.apache.commons.fileupload2.jakarta.servlet6.JakartaServletDiskFileUpload;
 import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang3.StringUtils;
 
 /**
- * Mock implementation of {@link javax.servlet.http.HttpServletRequest}.
+ * Mock implementation of {@link jakarta.servlet.http.HttpServletRequest}.
  * <p>
  * Implements all of the methods from the standard HttpServletRequest class plus
  * helper methods to aid setting up a request.
@@ -397,6 +398,22 @@ public class MockRequest implements HttpServletRequest {
         return Collections.enumeration(attributes.keySet());
     }
 
+    @Override
+    public ServletConnection getServletConnection() {
+        return null;
+    }   
+    
+    @Override
+    public String getProtocolRequestId() {
+        // Mock implementation – return any stable value
+        return "mock-protocol-request-id";
+    }
+
+    @Override
+    public String getRequestId() {
+        return "mock-request-id";
+    }    
+    
     // -------------------------------------------------------- HttpServletRequest methods
     /**
      * Get the auth type.
@@ -452,7 +469,7 @@ public class MockRequest implements HttpServletRequest {
      */
     public String getContentType() {
         if (useMultiPartContentType) {
-            return JavaxServletFileUpload.MULTIPART_FORM_DATA + "; boundary=abcdefgABCDEFG";
+            return JakartaServletDiskFileUpload.MULTIPART_FORM_DATA + "; boundary=abcdefgABCDEFG";
         }
 
         return null;
@@ -919,7 +936,7 @@ public class MockRequest implements HttpServletRequest {
      * <code>/applicationClassName/applicationClassName</code>.
      *
      * @return The path value
-     * @see javax.servlet.http.HttpServletRequest#getRequestURI()
+     * @see jakarta.servlet.http.HttpServletRequest#getRequestURI()
      */
     public String getRequestURI() {
         return getContextPath() + getServletPath();
@@ -1399,8 +1416,8 @@ public class MockRequest implements HttpServletRequest {
      * Returns the url that was forwarded to, otherwise return null.
      *
      * @see
-     * org.apache.click.servlet.MockRequestDispatcher#forward(javax.servlet.ServletRequest,
-     * javax.servlet.ServletResponse)
+     * org.apache.click.servlet.MockRequestDispatcher#forward(jakarta.servlet.ServletRequest,
+     * jakarta.servlet.ServletResponse)
      *
      * @return url that was forwarded to
      */
@@ -1412,8 +1429,8 @@ public class MockRequest implements HttpServletRequest {
      * Returns the list of server side included url's.
      *
      * @see
-     * org.apache.click.servlet.MockRequestDispatcher#include(javax.servlet.ServletRequest,
-     * javax.servlet.ServletResponse)
+     * org.apache.click.servlet.MockRequestDispatcher#include(jakarta.servlet.ServletRequest,
+     * jakarta.servlet.ServletResponse)
      *
      * @return list of urls that were included
      */

@@ -18,7 +18,7 @@
  */
 package org.apache.click.examples.page.pageflow;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 
 import org.apache.click.examples.domain.CourseBooking;
 import org.apache.click.examples.domain.Customer;

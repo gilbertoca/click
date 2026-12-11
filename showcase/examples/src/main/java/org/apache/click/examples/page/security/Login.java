@@ -18,7 +18,7 @@
  */
 package org.apache.click.examples.page.security;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 
 import org.apache.click.control.Form;
 import org.apache.click.control.HiddenField;

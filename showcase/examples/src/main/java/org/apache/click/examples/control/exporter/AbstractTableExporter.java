@@ -21,7 +21,7 @@ package org.apache.click.examples.control.exporter;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.OutputStream;
-import javax.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpServletResponse;
 import org.apache.click.ActionListener;
 import org.apache.click.Context;
 import org.apache.click.Control;

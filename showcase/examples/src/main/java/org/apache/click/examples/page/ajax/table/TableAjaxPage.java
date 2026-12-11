@@ -20,7 +20,7 @@ package org.apache.click.examples.page.ajax.table;
 
 import java.util.HashMap;
 import java.util.List;
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 import org.apache.click.Control;
 import org.apache.click.ActionResult;
 import org.apache.click.ajax.AjaxBehavior;
